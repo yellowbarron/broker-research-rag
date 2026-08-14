@@ -1,0 +1,48 @@
+[project]
+name = "broker-research-rag"
+version = "0.1.0"
+description = "Multimodal agentic RAG over broker research (Django)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "django>=5.1,<6",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3.6",
+    "django-environ>=0.11",
+    "celery>=5.4",
+    "redis>=5.0",
+    "pillow>=10.4",
+    "anthropic>=0.39",
+    "voyageai>=0.2",
+    "rank-bm25>=0.2.2",   # true Okapi BM25 keyword channel (read path) — see doc/mvp.md §6
+    "markdown>=3.7",      # render LLM markdown answers in the chat UI
+    "nh3>=0.2.18",        # sanitize the rendered HTML (defense-in-depth on model output)
+    "yfinance>=0.2.40",   # one-time market-data pull (prices contextualize research) — doc/mvp.md §9
+    "pypdfium2>=5.12.1",
+    "gunicorn>=26.0.0",
+    "whitenoise>=6.12.0",
+]
+
+# No [build-system] on purpose: uv treats this as a "virtual" project
+# (installs dependencies into .venv but does not build/install the app itself).
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "ruff>=0.6",
+]
+ingestion = [
+    "docling>=2.118.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+python_files = ["test_*.py", "*_test.py", "tests.py"]
+testpaths = ["apps"]  # only collect the app test suites (never scratch/diagnostic scripts)
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]

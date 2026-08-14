@@ -1,0 +1,44 @@
+# --- Secrets (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Django ---
+*.sqlite3
+db.sqlite3
+/media/
+/staticfiles/
+local_settings.py
+
+# --- Data (proprietary broker research — see doc/plan.md §12) ---
+# Excluded by default: licensed research + git hygiene (binary blobs bloat history).
+# To include the corpus in the repo instead, comment the two lines below.
+pdf_doc/
+Quant Case Study.docx
+
+# --- Generated artifacts ---
+/data/page_images/
+/data/cache/
+/logs/
+*.log
+
+# --- OS / editor / local tooling ---
+.DS_Store
+~$*
+.idea/
+.vscode/
+# local Claude Code config (settings.local.json holds machine-specific permissions)
+.claude/

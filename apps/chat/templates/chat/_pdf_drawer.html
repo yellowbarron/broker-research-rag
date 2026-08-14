@@ -1,0 +1,153 @@
+{% comment %}
+"Open source page" drawer — a right-side panel that renders the source PDF and scrolls to a cited
+page. Fully self-contained (markup + CSS + JS) and included once from chat/index.html, so it needs
+nothing from base.html (kept clean for the parallel ingestion session). Wired to citation cards via
+event delegation on the static #messages container, so it survives every async message swap.
+{% endcomment %}
+<div id="pdf-backdrop"></div>
+<aside id="pdf-drawer" aria-hidden="true" aria-label="Source document">
+  <header class="pdf-head">
+    <div class="pdf-titles">
+      <div class="pdf-title" id="pdf-title">Source</div>
+      <div class="pdf-cite" id="pdf-cite"></div>
+    </div>
+    <button type="button" class="pdf-close" id="pdf-close" title="Close (Esc)" aria-label="Close">✕</button>
+  </header>
+  <div class="pdf-pages" id="pdf-pages"></div>
+</aside>
+
+<style>
+  #pdf-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, .5);
+    opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 55;
+  }
+  #pdf-backdrop.open { opacity: 1; pointer-events: auto; }
+  #pdf-drawer {
+    position: fixed; top: 0; right: 0; height: 100vh;
+    width: 45vw; min-width: 420px; max-width: 920px;
+    background: var(--panel, #1a1a1a); border-left: 1px solid var(--line, #333);
+    display: flex; flex-direction: column; z-index: 60;
+    transform: translateX(100%); transition: transform .25s ease; pointer-events: none;
+    box-shadow: -12px 0 40px rgba(0, 0, 0, .35);
+  }
+  #pdf-drawer.open { transform: translateX(0); pointer-events: auto; }
+  .pdf-head {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--line, #333); flex: 0 0 auto;
+  }
+  .pdf-titles { flex: 1; min-width: 0; }
+  .pdf-title {
+    font-weight: 600; color: var(--fg, #eee); font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pdf-cite { color: var(--muted, #999); font-size: 12px; margin-top: 2px; }
+  .pdf-close {
+    flex: 0 0 auto; background: none; border: none; color: var(--muted, #999);
+    font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+  }
+  .pdf-close:hover { color: var(--fg, #eee); background: rgba(255, 255, 255, .06); }
+  .pdf-pages {
+    flex: 1; overflow-y: auto; padding: 16px;
+    background: var(--bg, #111); scroll-behavior: smooth;
+  }
+  .pdf-page {
+    width: 100%; margin: 0 auto 14px; background: #fff; border-radius: 2px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+  }
+  .pdf-page img { display: block; width: 100%; height: auto; }
+  .pdf-page.cited { outline: 3px solid var(--accent, #6ea8fe); outline-offset: 2px; }
+  .pdf-msg { color: var(--muted, #999); font-size: 13px; padding: 24px 8px; text-align: center; }
+
+  /* "get doc" trigger on each source card — matched to the crop's "view table"/"view chart" link
+     and pushed right so it sits beside it. Kept here (not base.html) to avoid the parallel session. */
+  .source-card .src-open {
+    margin-left: auto; background: none; border: 0; padding: 0;
+    font: inherit; font-size: 12px; color: var(--accent, #6ea8fe); cursor: pointer;
+  }
+  .source-card .src-open:hover { text-decoration: underline; }
+  .source-card .crop { margin-left: 0; }   /* group get-doc + view-table together, not split apart */
+</style>
+
+<script>
+  (function () {
+    var messages = document.getElementById('messages');
+    var drawer = document.getElementById('pdf-drawer');
+    var backdrop = document.getElementById('pdf-backdrop');
+    var pagesEl = document.getElementById('pdf-pages');
+    var titleEl = document.getElementById('pdf-title');
+    var citeEl = document.getElementById('pdf-cite');
+    var closeBtn = document.getElementById('pdf-close');
+    if (!messages || !drawer) return;
+
+    var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var img = e.target;
+        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+        io.unobserve(img);
+      });
+    }, { root: pagesEl, rootMargin: '800px 0px' }) : null;
+
+    function openDrawer() {
+      drawer.classList.add('open'); backdrop.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+    function closeDrawer() {
+      drawer.classList.remove('open'); backdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    function buildPages(m) {
+      pagesEl.innerHTML = '';
+      var sizes = m.sizes || [];
+      for (var n = 1; n <= m.page_count; n++) {
+        var wrap = document.createElement('div');
+        wrap.className = 'pdf-page' + (n === m.page ? ' cited' : '');
+        wrap.id = 'pdf-page-' + n;
+        var img = document.createElement('img');
+        img.alt = 'Page ' + n;
+        var size = sizes[n - 1];
+        if (size && size[0] > 0) { img.style.aspectRatio = size[0] + ' / ' + size[1]; }
+        var url = '/source/' + m.doc_id + '/page/' + n + '.png';
+        if (Math.abs(n - m.page) <= 1) { img.src = url; }        // cited page + neighbours: eager
+        else if (io) { img.dataset.src = url; }                   // rest: lazy (observed below)
+        else { img.loading = 'lazy'; img.src = url; }             // no IO support: native lazy
+        wrap.appendChild(img);
+        pagesEl.appendChild(wrap);
+        if (io && img.dataset.src) { io.observe(img); }
+      }
+      var target = document.getElementById('pdf-page-' + m.page);
+      if (!target) return;
+      target.scrollIntoView();
+      var citedImg = target.querySelector('img');
+      if (citedImg) { citedImg.addEventListener('load', function () { target.scrollIntoView(); }, { once: true }); }
+    }
+
+    function openCitation(card) {
+      var chunkId = card.getAttribute('data-chunk-id');
+      if (!chunkId) return;
+      citeEl.textContent = card.getAttribute('data-citation') || '';
+      titleEl.textContent = 'Loading…';
+      pagesEl.innerHTML = '<div class="pdf-msg">Loading source…</div>';
+      openDrawer();
+      fetch('/source/' + chunkId + '/manifest/')
+        .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
+        .then(function (m) { titleEl.textContent = m.title || 'Source'; buildPages(m); })
+        .catch(function () {
+          titleEl.textContent = 'Source';
+          pagesEl.innerHTML = '<div class="pdf-msg">Sorry — this source PDF isn’t available to preview.</div>';
+        });
+    }
+
+    messages.addEventListener('click', function (e) {
+      var btn = e.target.closest('.src-open');
+      if (!btn) return;
+      e.preventDefault();
+      var card = btn.closest('.source-card');
+      if (card) openCitation(card);
+    });
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  })();
+</script>

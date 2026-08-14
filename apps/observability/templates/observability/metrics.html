@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Metrics · Broker Research RAG{% endblock %}
+
+{% block body %}
+<div style="max-width:900px;margin:40px auto;padding:0 20px">
+  <h2>Observability</h2>
+  <p style="color:#9aa4b2">Self-contained query traces (no external vendor). Full per-step
+     detail lives in the <a href="/admin/observability/querytrace/">Django admin</a>.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0">
+    <div style="background:#171b21;border:1px solid #262c34;border-radius:10px;padding:16px">
+      <div style="color:#9aa4b2;font-size:12px">Queries</div>
+      <div style="font-size:24px;font-weight:600">{{ n_queries }}</div>
+    </div>
+    <div style="background:#171b21;border:1px solid #262c34;border-radius:10px;padding:16px">
+      <div style="color:#9aa4b2;font-size:12px">Avg latency</div>
+      <div style="font-size:24px;font-weight:600">{{ avg_latency }} ms</div>
+    </div>
+    <div style="background:#171b21;border:1px solid #262c34;border-radius:10px;padding:16px">
+      <div style="color:#9aa4b2;font-size:12px">Abstained</div>
+      <div style="font-size:24px;font-weight:600">{{ n_abstained }}</div>
+    </div>
+    <div style="background:#171b21;border:1px solid #262c34;border-radius:10px;padding:16px">
+      <div style="color:#9aa4b2;font-size:12px">Total cost</div>
+      <div style="font-size:24px;font-weight:600">${{ total_cost }}</div>
+    </div>
+  </div>
+
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="text-align:left;color:#9aa4b2;border-bottom:1px solid #262c34">
+      <th style="padding:8px">When</th><th>Route</th><th>Latency</th><th>Steps</th><th>Query</th>
+    </tr></thead>
+    <tbody>
+      {% for t in recent %}
+        <tr style="border-bottom:1px solid #1c2128">
+          <td style="padding:8px">{{ t.created_at|date:"H:i:s" }}</td>
+          <td>{{ t.route }}</td><td>{{ t.latency_ms }} ms</td><td>{{ t.n_steps }}</td>
+          <td>{{ t.query|truncatechars:60 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="padding:16px;color:#9aa4b2">No queries traced yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">Asset Management RAG System</div>
+    <div class="tag">Broker research assistant</div>
+    <a class="newbtn" href="{% url 'chat:index' %}">+ New chat</a>
+    {% for c in conversations %}
+      <a class="conv {% if conversation and c.id == conversation.id %}active{% endif %}"
+         href="{% url 'chat:conversation' c.id %}">{{ c.title|default:"Untitled" }}</a>
+    {% empty %}
+      <div class="tag">No conversations yet.</div>
+    {% endfor %}
+  </aside>
+
+  <main class="main">
+    <div class="content">
+      <div class="wrap" id="messages">
+        {% for m in chat_messages %}
+          {% include "chat/_message.html" with m=m %}
+        {% empty %}
+          <div class="empty">
+            <p class="quote">“{{ quote }}”</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="composer">
+      <form id="composer-form" method="post" enctype="multipart/form-data"
+            action="{% if conversation %}{% url 'chat:conversation' conversation.id %}{% else %}{% url 'chat:index' %}{% endif %}">
+        {% csrf_token %}
+        <label class="file-btn" title="Attach an image or file">📎
+          <input type="file" name="attachment" accept="image/*,.pdf" hidden>
+        </label>
+        <input type="text" name="message" placeholder="Ask a question…" autofocus autocomplete="off">
+        {% if analysis_enabled %}
+        <label class="agent-switch" title="Agent Mode — composes live charts + reasoning for complex asks. Grounded and cited.">
+          <input type="checkbox" name="analysis" value="1" id="analysis-toggle">
+          <span class="track"><span class="thumb"></span></span>
+          <span class="agent-label">Agent Mode</span>
+        </label>
+        {% endif %}
+        <button type="submit">Send</button>
+      </form>
+      <div id="attach-name" class="file-chip"></div>
+    </div>
+  </main>
+</div>
+{% include "chat/_pdf_drawer.html" %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% load chat_extras %}
+{% comment %}One message card. Rendered both by the page loop and by the async endpoint (views.py).{% endcomment %}
+<div class="msg {{ m.role }}{% if m.role == 'assistant' and m.trace and m.trace.abstained %} abstained{% endif %}">
+  <div class="role">
+    {{ m.get_role_display }}
+    {% if m.role == 'assistant' and m.trace and m.trace.abstained %}
+      <span class="badge-abstain">bounded · verify coverage</span>
+    {% endif %}
+  </div>
+
+  {% if m.role == 'assistant' %}
+    {% if m.chart %}
+      {# Trusted server-rendered SVG — bypasses the nh3 filter (which strips SVG); never model text. #}
+      <figure class="chart">
+        {% if m.market_source %}<figcaption class="market-chip">Market data · {{ m.market_source }}</figcaption>{% endif %}
+        {{ m.chart|safe }}
+      </figure>
+    {% endif %}
+    <div class="body">{{ m.content|render_markdown }}</div>
+  {% else %}
+    {% if m.content %}<div class="body">{{ m.content|linebreaksbr }}</div>{% endif %}
+    {% if m.attachment %}
+      <div class="attach">
+        {% if m.is_image %}
+          <img class="attach-img" src="{{ m.attachment.url }}" alt="attachment">
+        {% else %}
+          <a class="file-chip" href="{{ m.attachment.url }}">📎 {{ m.attachment_name }}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if m.citations %}
+    <div class="sources">
+      <div class="sources-h">Sources ({{ m.citations|length }})</div>
+      <div class="source-cards">
+        {% for cit in m.citations %}
+          <div class="source-card"{% if cit.chunk_id and cit.page %} data-chunk-id="{{ cit.chunk_id }}" data-page="{{ cit.page }}" data-citation="{{ cit.citation }}"{% endif %}>
+            <span class="mod mod-{{ cit.modality|default:'text' }}">{{ cit.modality|default:'text' }}</span>
+            <span class="cit">{{ cit.citation }}</span>
+            {% if cit.chunk_id and cit.page %}<button type="button" class="src-open" title="Open this page in the source PDF">get doc</button>{% endif %}
+            {% if cit.asset and cit.asset.image_url %}
+              <details class="crop">
+                <summary>view chart</summary>
+                <img src="{{ cit.asset.image_url }}" alt="Source crop: {{ cit.citation }}" loading="lazy">
+                {% if cit.content %}<div class="crop-cap">{{ cit.content }}</div>{% endif %}
+              </details>
+            {% elif cit.modality == 'table' %}
+              {% if cit.summary or cit.content %}
+                <details class="crop crop-table">
+                  <summary>view table</summary>
+                  {% if cit.summary %}<div class="crop-summary">{{ cit.summary }}</div>{% endif %}
+                  {% if cit.content %}
+                    {% with grid=cit.content|parse_table %}
+                      {% if grid %}
+                        {{ cit.content|table_chart }}
+                        <div class="crop-tablewrap">
+                          <table class="crop-grid">
+                            <thead><tr><th></th>
+                              {% for c in grid.columns %}<th>{{ c }}</th>{% endfor %}
+                            </tr></thead>
+                            <tbody>
+                              {% for row in grid.rows %}
+                                {% if row.is_header %}
+                                  <tr class="grid-subhead"><th colspan="{{ grid.columns|length|add:1 }}">{{ row.label }}</th></tr>
+                                {% else %}
+                                  <tr><th class="grid-rowlabel">{{ row.label }}</th>
+                                    {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+                                  </tr>
+                                {% endif %}
+                              {% endfor %}
+                            </tbody>
+                          </table>
+                        </div>
+                      {% else %}
+                        <pre class="crop-raw">{{ cit.content }}</pre>
+                      {% endif %}
+                    {% endwith %}
+                  {% endif %}
+                </details>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if m.role == 'assistant' and m.trace %}
+    <details class="trace">
+      <summary>How this was answered</summary>
+      <div class="trace-body">
+        <div class="trace-meta">
+          <span>{{ m.trace.latency_ms }} ms</span>
+          <span>{{ m.trace.input_tokens }}&rarr;{{ m.trace.output_tokens }} tok</span>
+          <span>${{ m.trace.cost_usd|floatformat:5 }}</span>
+          <span>route: {{ m.trace.route }}</span>
+        </div>
+        <table class="trace-steps">
+          {% for tc in m.trace.tool_calls.all %}
+            <tr>
+              <td class="tc-tool">{{ tc.tool }}</td>
+              <td class="tc-sum">{{ tc.result_summary }}</td>
+              <td class="tc-ms">{{ tc.latency_ms }} ms</td>
+            </tr>
+          {% endfor %}
+        </table>
+        <a class="metrics-link" href="/metrics/">corpus metrics &rarr;</a>
+      </div>
+    </details>
+  {% endif %}
+</div>

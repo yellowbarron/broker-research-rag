@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Ingestion Center · Asset Management RAG System{% endblock %}
+
+{% block extra_head %}
+<style>
+  .ing-page { height:100vh; overflow-y:auto; padding:32px 24px 64px; }
+  .ing-wrap { max-width:1040px; margin:0 auto; }
+  .ing-head { margin-bottom:22px; }
+  .ing-head h1 { font-size:22px; font-weight:600; margin:0 0 4px; }
+  .ing-sub { color:var(--muted); font-size:13.5px; margin:0; }
+
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+           padding:20px; margin-bottom:22px; }
+  .panel-h { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+             margin:0 0 14px; font-weight:600; }
+
+  /* Part 1 — dropzone + monitor */
+  .dropzone { display:flex; flex-direction:column; align-items:center; justify-content:center;
+              gap:6px; text-align:center; border:1.5px dashed var(--line); border-radius:12px;
+              padding:30px 20px; cursor:pointer; background:var(--bg);
+              transition:border-color .15s, background .15s; }
+  .dropzone:hover { border-color:var(--accent); }
+  .dropzone.drag { border-color:var(--accent); background:#12213a; }
+  .dz-ico { color:var(--muted); margin-bottom:2px; }
+  .dz-ico svg { width:30px; height:30px; display:block; }
+  .dropzone.drag .dz-ico, .dropzone:hover .dz-ico { color:var(--accent); }
+  .dz-title { font-size:14.5px; font-weight:600; }
+  .dz-link { color:var(--accent); }
+  .dz-note { font-size:12px; color:var(--muted); max-width:440px; line-height:1.5; }
+
+  .monitor { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .monitor:empty { display:none; }
+  .mon-card { border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:var(--bg); }
+  .mon-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+  .mon-name { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden;
+              text-overflow:ellipsis; min-width:0; }
+  .mon-state { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);
+               flex:none; font-weight:600; }
+  .mon-bar { height:6px; border-radius:999px; background:var(--line); overflow:hidden; }
+  .mon-fill { display:block; height:100%; width:5%; border-radius:999px; background:var(--accent);
+              transition:width .4s ease, background .3s; }
+  .mon-sub { font-size:11.5px; color:var(--muted); margin-top:7px; min-height:0; line-height:1.45;
+             word-break:break-word; }
+  .mon-card.is-done .mon-fill { background:#63c08a; }
+  .mon-card.is-done .mon-state { color:#63c08a; }
+  .mon-card.is-error .mon-fill { background:#e0574a; }
+  .mon-card.is-error .mon-state { color:#e0574a; }
+
+  /* Part 2 — filters + corpus list */
+  .filters { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
+  .f-input, .f-select, .filters input[type=date] { background:var(--bg); border:1px solid var(--line);
+              border-radius:8px; color:var(--fg); padding:8px 10px; font-size:13px; font-family:inherit; }
+  .f-input { flex:1; min-width:180px; }
+  .f-date { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); }
+  .f-btn { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px;
+           font-weight:600; cursor:pointer; font-size:13px; }
+  .f-clear { font-size:12.5px; color:var(--muted); padding:0 4px; }
+
+  .doc-list { max-height:460px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; }
+  .doc-row { display:flex; align-items:center; justify-content:space-between; gap:16px;
+             padding:12px 14px; border-bottom:1px solid var(--line); }
+  .doc-row:last-child { border-bottom:0; }
+  .doc-row:hover { background:var(--user); }
+  .doc-main { min-width:0; }
+  .doc-title { font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden;
+               text-overflow:ellipsis; }
+  .doc-meta { display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap; }
+  .pub-chip { font-size:11px; font-weight:600; color:#0f1216; background:#8aa2c2; border-radius:10px;
+              padding:1px 8px; }
+  .pub-chip.pub-unknown { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  .doc-type, .doc-date { font-size:12px; color:var(--muted); }
+  .doc-stats { display:flex; align-items:center; gap:12px; flex:none; }
+  .doc-stat { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .stat-badge { font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; font-weight:600;
+                padding:2px 8px; border-radius:10px; border:1px solid var(--line); color:var(--muted); }
+  .stat-badge.s-done { color:#63c08a; border-color:#2f5c46; }
+  .stat-badge.s-error { color:#e0574a; border-color:#5c322d; }
+  .stat-badge.s-parsing, .stat-badge.s-chunking, .stat-badge.s-embedding, .stat-badge.s-pending {
+                color:var(--accent); border-color:#294263; }
+  .doc-empty { padding:26px; text-align:center; color:var(--muted); font-size:13px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="ing-page">
+  <div class="ing-wrap">
+    <header class="ing-head">
+      <h1>Ingestion Center</h1>
+      <p class="ing-sub">Add broker-research PDFs to the corpus and browse what's indexed —
+        {{ total }} document{{ total|pluralize }} so far.</p>
+    </header>
+
+    <!-- Part 1 · upload + live monitor -->
+    <section class="panel">
+      <div class="panel-h">Add documents</div>
+      <form id="upload-form" action="{% url 'ingestion:upload' %}"
+            data-status-url="{% url 'ingestion:status' %}">
+        {% csrf_token %}
+        <label id="dropzone" class="dropzone" for="file-input">
+          <span class="dz-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="dz-title">Drop PDFs here or <span class="dz-link">browse</span></span>
+          <span class="dz-note">Each file runs parse → chunk → embed. Uses live model APIs; the
+            server must be started with <code>--group ingestion</code> so the parser is available.</span>
+          <input id="file-input" type="file" name="files" accept="application/pdf,.pdf" multiple hidden>
+        </label>
+      </form>
+      <div id="monitor" class="monitor" aria-live="polite"></div>
+    </section>
+
+    <!-- Part 2 · corpus browser -->
+    <section class="panel">
+      <div class="panel-h">Corpus</div>
+      <form id="filter-form" class="filters" method="get" action="{% url 'ingestion:center' %}">
+        <input class="f-input" type="search" name="q" value="{{ q }}"
+               placeholder="Search title or publisher…" autocomplete="off">
+        <select class="f-select" name="publisher">
+          <option value="">All publishers</option>
+          {% for p in publishers %}
+            <option value="{{ p }}" {% if p == publisher %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <label class="f-date">From <input type="date" name="from" value="{{ date_from }}"></label>
+        <label class="f-date">To <input type="date" name="to" value="{{ date_to }}"></label>
+        <button class="f-btn" type="submit">Filter</button>
+        <a class="f-clear" href="{% url 'ingestion:center' %}">Clear</a>
+      </form>
+      <div class="doc-list" id="doc-list">
+        {% include "ingestion/_doc_rows.html" %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var uploadForm = document.getElementById('upload-form');
+  var filterForm = document.getElementById('filter-form');
+  if (!uploadForm || !filterForm) return;
+
+  var input = document.getElementById('file-input');
+  var dropzone = document.getElementById('dropzone');
+  var monitor = document.getElementById('monitor');
+  var docList = document.getElementById('doc-list');
+  var csrf = uploadForm.querySelector('[name=csrfmiddlewaretoken]').value;
+  var uploadUrl = uploadForm.getAttribute('action');
+  var statusUrl = uploadForm.dataset.statusUrl;
+  var centerUrl = filterForm.getAttribute('action');
+
+  var tracked = {};        // doc id -> card element (only in-flight docs)
+  var pollTimer = null;
+  var STAGES = ['pending', 'parsing', 'chunking', 'embedding', 'done'];
+  var LABEL = { pending: 'Queued', parsing: 'Parsing', chunking: 'Chunking',
+                embedding: 'Embedding', done: 'Done', error: 'Error' };
+
+  function makeCard(id, name) {
+    var el = document.createElement('div');
+    el.className = 'mon-card';
+    el.dataset.id = id || '';
+    el.innerHTML = '<div class="mon-top"><span class="mon-name"></span><span class="mon-state"></span></div>'
+      + '<div class="mon-bar"><span class="mon-fill"></span></div>'
+      + '<div class="mon-sub"></div>';
+    el.querySelector('.mon-name').textContent = name;
+    monitor.prepend(el);
+    return el;
+  }
+
+  function setState(el, status, extra) {
+    var idx = STAGES.indexOf(status);
+    var pct = status === 'error' ? 100 : (idx >= 0 ? (idx / (STAGES.length - 1)) * 100 : 5);
+    if (status === 'pending') pct = 8;  // show a sliver of motion while queued
+    el.querySelector('.mon-fill').style.width = pct + '%';
+    el.classList.toggle('is-done', status === 'done');
+    el.classList.toggle('is-error', status === 'error');
+    el.querySelector('.mon-state').textContent = LABEL[status] || status;
+    el.querySelector('.mon-sub').textContent = extra || '';
+  }
+
+  function submitFiles(files) {
+    var cards = [];
+    for (var i = 0; i < files.length; i++) { cards[i] = makeCard(null, files[i].name); setState(cards[i], 'pending'); }
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', csrf);
+    for (var j = 0; j < files.length; j++) fd.append('files', files[j]);
+
+    fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        (data.results || []).forEach(function (res, k) {
+          var el = cards[k]; if (!el) return;
+          if (res.status === 'rejected') { setState(el, 'error', res.error || 'Rejected'); return; }
+          if (res.status === 'done' && res.duplicate) { setState(el, 'done', 'Already in the corpus'); return; }
+          el.dataset.id = res.id; tracked[res.id] = el; setState(el, 'pending', 'Starting…');
+        });
+        startPolling();
+      })
+      .catch(function () { cards.forEach(function (el) { setState(el, 'error', 'Upload failed'); }); });
+  }
+
+  function startPolling() { if (!pollTimer && Object.keys(tracked).length) { pollTimer = setInterval(poll, 2000); poll(); } }
+  function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+  function poll() {
+    var ids = Object.keys(tracked);
+    if (!ids.length) { stopPolling(); return; }
+    fetch(statusUrl + '?ids=' + encodeURIComponent(ids.join(',')), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var newlyDone = false;
+        (data.docs || []).forEach(function (d) {
+          var el = tracked[d.id]; if (!el) return;
+          var extra = d.status === 'done'
+              ? (d.chunks + ' chunks · ' + d.pages + ' pages' + (d.publisher ? ' · ' + d.publisher : ''))
+              : d.status === 'error' ? d.error : '';
+          setState(el, d.status, extra);
+          if (d.status === 'done' || d.status === 'error') {
+            if (d.status === 'done') newlyDone = true;
+            delete tracked[d.id];
+          }
+        });
+        if (newlyDone) refreshCorpus();
+        if (!Object.keys(tracked).length) stopPolling();
+      })
+      .catch(function () { /* transient — next tick retries */ });
+  }
+
+  function refreshCorpus() {
+    var qs = new URLSearchParams(new FormData(filterForm)).toString();
+    fetch(centerUrl + '?' + qs, { headers: { 'X-Partial': '1' }, credentials: 'same-origin' })
+      .then(function (r) { return r.text(); })
+      .then(function (html) { docList.innerHTML = html; })
+      .catch(function () { /* keep the current list on error */ });
+  }
+
+  // --- wire up upload (click + drag/drop) ---
+  input.addEventListener('change', function () {
+    if (input.files.length) { submitFiles(input.files); input.value = ''; }
+  });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove('drag'); });
+  });
+  dropzone.addEventListener('drop', function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) submitFiles(files);
+  });
+
+  // --- wire up live filtering ---
+  var debounce;
+  filterForm.addEventListener('input', function () { clearTimeout(debounce); debounce = setTimeout(refreshCorpus, 250); });
+  filterForm.addEventListener('change', refreshCorpus);
+  filterForm.addEventListener('submit', function (e) { e.preventDefault(); refreshCorpus(); });
+
+  // --- on load: surface any ingestion already in flight (server restart, another tab) ---
+  fetch(statusUrl, { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      (data.docs || []).forEach(function (d) {
+        if (d.status !== 'done' && d.status !== 'error') {
+          var el = makeCard(d.id, d.title); tracked[d.id] = el; setState(el, d.status);
+        }
+      });
+      startPolling();
+    })
+    .catch(function () { /* no monitor hydration if status is unreachable */ });
+})();
+</script>
+{% endblock %}

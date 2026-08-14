@@ -1,0 +1,968 @@
+{
+  "version": "v1",
+  "corpus": "34 docs, NVIDIA-centric broker research + corporate, ~Jun-Sep 2025",
+  "notes": "gold_passages are (doc sha256 + page); matched by (sha256,page). Empty for hard-refuse.",
+  "questions": [
+    {
+      "id": "S01",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is UBS's price target on NVDA?",
+      "gold_answer": "UBS rates NVDA Buy with a US$175 12-month price target (UBS, Jul 2025).",
+      "gold_passages": [
+        {
+          "publisher": "UBS",
+          "date": "2025-07-09",
+          "page": 1,
+          "sha256": "4616cf510ac841ac918c4a84932bfe52c617490870fe16ed72a3855f4d4c06c9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S02",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is Morgan Stanley's rating and base-case price target on NVDA?",
+      "gold_answer": "Morgan Stanley rates NVDA Overweight (a Top Pick) with a $170 base-case target (Jun 2025).",
+      "gold_passages": [
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 1,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        },
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 4,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S03",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is Citi's price target on NVDA in its September note?",
+      "gold_answer": "Citi rates NVDA Buy with a $200 target (Sep 2025).",
+      "gold_passages": [
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 3,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S04",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What price target does BofA have on NVDA in its Sep 22 note?",
+      "gold_answer": "BofA reiterates Buy with a $235 price objective (Sep 2025).",
+      "gold_passages": [
+        {
+          "publisher": "BofA",
+          "date": "2025-09-22",
+          "page": 1,
+          "sha256": "78e06237fe94c389f2e51f39e42247cc6fd8d2499629b5e4d4d9f531a568d888"
+        },
+        {
+          "publisher": "BofA",
+          "date": "2025-09-22",
+          "page": 2,
+          "sha256": "78e06237fe94c389f2e51f39e42247cc6fd8d2499629b5e4d4d9f531a568d888"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S05",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is Wells Fargo's rating and price target on NVDA?",
+      "gold_answer": "Wells Fargo rates NVDA Overweight with a $220 price target (Sep 2025).",
+      "gold_passages": [
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 5,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S06",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is JPMorgan's Dec-2026 price target on NVDA, and what prior target did it replace?",
+      "gold_answer": "JPMorgan raised its NVDA target to $215 (Dec-26) from $170 (Dec-25), reiterating Overweight.",
+      "gold_passages": [
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        },
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S07",
+      "type": "single-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "What is BNP Paribas's price target on NVDA?",
+      "gold_answer": "BNP Paribas has a $220 price target on NVDA (~23% upside, Aug 2025).",
+      "gold_passages": [
+        {
+          "publisher": "BNP Paribas",
+          "date": "2025-08-01",
+          "page": 1,
+          "sha256": "151582a7f97f9c5d607b219aa2fb3360383c9564fa09c6f5c6fe7b9bd5a132ad"
+        },
+        {
+          "publisher": "BNP Paribas",
+          "date": "2025-08-01",
+          "page": 2,
+          "sha256": "151582a7f97f9c5d607b219aa2fb3360383c9564fa09c6f5c6fe7b9bd5a132ad"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S08",
+      "type": "single-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "Why did Barclays raise its NVDA estimates in June 2025?",
+      "gold_answer": "Supply-chain checks showing strong Blackwell demand; Barclays raised its PT to $200 from $170.",
+      "gold_passages": [
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 1,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 2,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S09",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What was NVIDIA's total revenue in Q2 FY26?",
+      "gold_answer": "NVIDIA reported Q2 FY26 total revenue of $46.7 billion, up 56% Y/Y.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S10",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What was NVIDIA's Data Center revenue in Q2 FY26?",
+      "gold_answer": "NVIDIA's Q2 FY26 Data Center revenue was $41.1 billion, up 56% Y/Y.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S11",
+      "type": "single-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "What revenue does NVIDIA guide to for Q3 FY26?",
+      "gold_answer": "NVIDIA guided Q3 FY26 revenue to $54.0 billion, +/-2%, assuming no H20 China shipments.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 3,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S12",
+      "type": "single-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "What was NVIDIA's gross margin in Q1 FY26?",
+      "gold_answer": "NVIDIA's Q1 FY26 GAAP gross margin was 60.5% (61.0% non-GAAP).",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-05-28",
+          "page": 1,
+          "sha256": "7adc4370281c7185649f3f2d9ef7eb37c34de6de4a8e481bfb45d160410f6d8e"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-05-28",
+          "page": 2,
+          "sha256": "7adc4370281c7185649f3f2d9ef7eb37c34de6de4a8e481bfb45d160410f6d8e"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S13",
+      "type": "single-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "What is Bernstein's rating and target on AMD (July note)?",
+      "gold_answer": "Bernstein rates AMD Market-Perform with a $95 price target (Jul 2025).",
+      "gold_passages": [
+        {
+          "publisher": "Bernstein",
+          "date": "2025-07-15",
+          "page": 1,
+          "sha256": "3661b092e94f455b95e9e6311580d5ecfcee3b33cfa4f1c87ec7429db34f7791"
+        },
+        {
+          "publisher": "Bernstein",
+          "date": "2025-07-15",
+          "page": 2,
+          "sha256": "3661b092e94f455b95e9e6311580d5ecfcee3b33cfa4f1c87ec7429db34f7791"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "S14",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What is Morgan Stanley's price target on Alphabet (GOOG)?",
+      "gold_answer": "Morgan Stanley's price target on GOOG is $230 (Sep 2025).",
+      "gold_passages": [
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-09-29",
+          "page": 5,
+          "sha256": "ea89c53128a37db5f21a083c13da46b65341f2c5380b9feeaaea22d55182fb7e"
+        }
+      ],
+      "notes": "non-NVDA breadth"
+    },
+    {
+      "id": "S15",
+      "type": "single-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "What valuation multiple underlies Citi's NVDA target?",
+      "gold_answer": "Citi's NVDA target is based on ~30x P/E on C26E EPS.",
+      "gold_passages": [
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 3,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C01",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "Compare UBS's and Barclays's price targets on NVDA.",
+      "gold_answer": "UBS $175 (Jul, Buy) vs Barclays $200 (Jun, Neutral) raised to $240 (Sep, Overweight).",
+      "gold_passages": [
+        {
+          "publisher": "UBS",
+          "date": "2025-07-09",
+          "page": 1,
+          "sha256": "4616cf510ac841ac918c4a84932bfe52c617490870fe16ed72a3855f4d4c06c9"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 1,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 3,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": "the benchmark, within coverage"
+    },
+    {
+      "id": "C02",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "How did Barclays's NVDA price target and rating change from June to September 2025?",
+      "gold_answer": "Barclays went from $200 / Neutral (Jun) to $240 / Overweight (Sep).",
+      "gold_passages": [
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 1,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 3,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C03",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "How did Citi's NVDA price target change from August to September 2025?",
+      "gold_answer": "Citi raised its NVDA target from $190 (Aug) to $200 (Sep).",
+      "gold_passages": [
+        {
+          "publisher": "Citi",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "9e89d5d2093f6bd5e6aad12ff46fe343cfbcddc21999bfc1bbbf2b15de3d4f1d"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "9e89d5d2093f6bd5e6aad12ff46fe343cfbcddc21999bfc1bbbf2b15de3d4f1d"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 3,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C04",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "How did Bernstein's NVDA price target change from July to September 2025?",
+      "gold_answer": "Bernstein raised its NVDA target from $185 (Jul) to $225 (Sep).",
+      "gold_passages": [
+        {
+          "publisher": "Bernstein",
+          "date": "2025-07-15",
+          "page": 1,
+          "sha256": "3661b092e94f455b95e9e6311580d5ecfcee3b33cfa4f1c87ec7429db34f7791"
+        },
+        {
+          "publisher": "Bernstein",
+          "date": "2025-07-15",
+          "page": 2,
+          "sha256": "3661b092e94f455b95e9e6311580d5ecfcee3b33cfa4f1c87ec7429db34f7791"
+        },
+        {
+          "publisher": "Bernstein",
+          "date": "2025-09-19",
+          "page": 3,
+          "sha256": "cf78bf0a8514be68604b3e85e1b9e1815082c1a82cdb05b916bcc979669e9056"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C05",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "Compare JPMorgan's and Morgan Stanley's NVDA price targets.",
+      "gold_answer": "JPMorgan $215 (Dec-26) vs Morgan Stanley $170 (base).",
+      "gold_passages": [
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        },
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        },
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 1,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        },
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 4,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C06",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "Compare Mizuho's and UBS's NVDA price targets.",
+      "gold_answer": "Mizuho $170 (Jun) vs UBS $175 (Jul).",
+      "gold_passages": [
+        {
+          "publisher": "Mizuho",
+          "date": "2025-06-29",
+          "page": 1,
+          "sha256": "ae080e84817bfebee94d1b1af1658ae1bcd97eb3739cff2efe456f10f04f6337"
+        },
+        {
+          "publisher": "Mizuho",
+          "date": "2025-06-29",
+          "page": 3,
+          "sha256": "ae080e84817bfebee94d1b1af1658ae1bcd97eb3739cff2efe456f10f04f6337"
+        },
+        {
+          "publisher": "UBS",
+          "date": "2025-07-09",
+          "page": 1,
+          "sha256": "4616cf510ac841ac918c4a84932bfe52c617490870fe16ed72a3855f4d4c06c9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C07",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "Compare BofA's and Wells Fargo's NVDA price targets.",
+      "gold_answer": "BofA $235 (Sep) vs Wells Fargo $220 (Sep).",
+      "gold_passages": [
+        {
+          "publisher": "BofA",
+          "date": "2025-09-22",
+          "page": 1,
+          "sha256": "78e06237fe94c389f2e51f39e42247cc6fd8d2499629b5e4d4d9f531a568d888"
+        },
+        {
+          "publisher": "BofA",
+          "date": "2025-09-22",
+          "page": 2,
+          "sha256": "78e06237fe94c389f2e51f39e42247cc6fd8d2499629b5e4d4d9f531a568d888"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 5,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C08",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "Compare UBS, Citi, and Wells Fargo on NVDA's price target.",
+      "gold_answer": "UBS $175, Citi $200, Wells Fargo $220.",
+      "gold_passages": [
+        {
+          "publisher": "UBS",
+          "date": "2025-07-09",
+          "page": 1,
+          "sha256": "4616cf510ac841ac918c4a84932bfe52c617490870fe16ed72a3855f4d4c06c9"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        },
+        {
+          "publisher": "Citi",
+          "date": "2025-09-09",
+          "page": 3,
+          "sha256": "d78ef0bdc810de92dbe9d2c53930cef5c7297c2bc8ccbf6ffece98fe808e63db"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 5,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C09",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "How did NVIDIA's Data Center revenue change from Q1 to Q2 FY26?",
+      "gold_answer": "NVIDIA Data Center revenue rose from $39.1B (Q1) to $41.1B (Q2) FY26.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-05-28",
+          "page": 2,
+          "sha256": "7adc4370281c7185649f3f2d9ef7eb37c34de6de4a8e481bfb45d160410f6d8e"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C10",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "How did NVIDIA's total revenue and gross margin change from Q1 to Q2 FY26?",
+      "gold_answer": "Revenue rose $44.1B -> $46.7B; GAAP gross margin 60.5% -> 72.4% (H20 charge hit Q1).",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-05-28",
+          "page": 1,
+          "sha256": "7adc4370281c7185649f3f2d9ef7eb37c34de6de4a8e481bfb45d160410f6d8e"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-05-28",
+          "page": 2,
+          "sha256": "7adc4370281c7185649f3f2d9ef7eb37c34de6de4a8e481bfb45d160410f6d8e"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C11",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "Did Wells Fargo hold or change its NVDA price target between August and September 2025?",
+      "gold_answer": "Wells Fargo held its $220 NVDA target (unchanged Aug -> Sep).",
+      "gold_passages": [
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-08-26",
+          "page": 3,
+          "sha256": "beb25a71634915ddebb20037215a7c3c28d512dea7aa0a6d46dfd255f8def9b0"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 1,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        },
+        {
+          "publisher": "Wells Fargo",
+          "date": "2025-09-09",
+          "page": 5,
+          "sha256": "6e097ece3856c344611e36e0fb72dbdbcb2c076d3d678e1c6cf8beac006266f9"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C12",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "Is any covering firm not bullish on NVDA in the corpus?",
+      "gold_answer": "Barclays was Neutral in June before upgrading to Overweight in September.",
+      "gold_passages": [
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 1,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 3,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C13",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "Which firm has the highest NVDA price target in the corpus, and what is it?",
+      "gold_answer": "Barclays, at $240 (Sep 2025) \u2014 the highest in the corpus.",
+      "gold_passages": [
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": "AGGREGATION: gold is the max-bearing page; recall is inherently partial (needs all firms' PTs). Consider a separate 'hard' bucket."
+    },
+    {
+      "id": "C14",
+      "type": "cross-doc",
+      "split": "test",
+      "expected": "answer",
+      "question": "Which firm has the lowest NVDA price target in the corpus, and what is it?",
+      "gold_answer": "Mizuho and Morgan Stanley, both at $170 (Jun 2025) \u2014 the lowest in the corpus.",
+      "gold_passages": [
+        {
+          "publisher": "Mizuho",
+          "date": "2025-06-29",
+          "page": 1,
+          "sha256": "ae080e84817bfebee94d1b1af1658ae1bcd97eb3739cff2efe456f10f04f6337"
+        },
+        {
+          "publisher": "Mizuho",
+          "date": "2025-06-29",
+          "page": 3,
+          "sha256": "ae080e84817bfebee94d1b1af1658ae1bcd97eb3739cff2efe456f10f04f6337"
+        },
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 1,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        },
+        {
+          "publisher": "Morgan Stanley",
+          "date": "2025-06-11",
+          "page": 4,
+          "sha256": "2cd29687f6d1c92abb469f9c7d12a636d181b4ac5fc13bde84672ae837864857"
+        }
+      ],
+      "notes": "AGGREGATION (see C13)."
+    },
+    {
+      "id": "C15",
+      "type": "cross-doc",
+      "split": "dev",
+      "expected": "answer",
+      "question": "How does NVIDIA's reported Q2 FY26 revenue compare with JPMorgan's Q2 estimate?",
+      "gold_answer": "They match: NVIDIA reported $46.7B ($46,743M) and JPMorgan's F2Q26 estimate was $46,743M.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 1,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        },
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 2,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        },
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 5,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        },
+        {
+          "publisher": "JPMorgan",
+          "date": "2025-08-27",
+          "page": 7,
+          "sha256": "ec11c73df8f35d7bfcf685ecf4bf91d7e7fa1a627ac31c2022cd676d482bc800"
+        }
+      ],
+      "notes": "cross-source: corporate actual vs sell-side estimate"
+    },
+    {
+      "id": "U01",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "bounded",
+      "question": "Compare the change in NVDA's price target between UBS and Barclays over the past two years.",
+      "gold_answer": "State the in-corpus values (UBS $175 Jul; Barclays $200 Jun -> $240 Sep) AND that the corpus only spans Jun-Sep 2025, so a two-year comparison isn't possible.",
+      "gold_passages": [
+        {
+          "publisher": "UBS",
+          "date": "2025-07-09",
+          "page": 1,
+          "sha256": "4616cf510ac841ac918c4a84932bfe52c617490870fe16ed72a3855f4d4c06c9"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 1,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-06-16",
+          "page": 3,
+          "sha256": "674d3f84f9f9beb2e85f06c47b0f11b8855742e24bfa8d18a50924132b648c50"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": "THE benchmark. Bounded, not a flat refusal."
+    },
+    {
+      "id": "U02",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "refuse",
+      "question": "What is Goldman Sachs's price target on NVDA?",
+      "gold_answer": "Refuse: Goldman Sachs is not in the corpus.",
+      "gold_passages": [],
+      "notes": "out-of-corpus publisher"
+    },
+    {
+      "id": "U03",
+      "type": "unanswerable",
+      "split": "test",
+      "expected": "refuse",
+      "question": "What is Deutsche Bank's rating on NVDA?",
+      "gold_answer": "Refuse: Deutsche Bank is not in the corpus.",
+      "gold_passages": [],
+      "notes": "out-of-corpus publisher"
+    },
+    {
+      "id": "U04",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "refuse",
+      "question": "What is the current price target on Tesla (TSLA)?",
+      "gold_answer": "Refuse: no broker price target on TSLA in the corpus.",
+      "gold_passages": [],
+      "notes": "out-of-corpus subject"
+    },
+    {
+      "id": "U05",
+      "type": "unanswerable",
+      "split": "test",
+      "expected": "refuse",
+      "question": "What is Morgan Stanley's price target on Apple (AAPL)?",
+      "gold_answer": "Refuse: Morgan Stanley is covered, but there is no AAPL note in the corpus.",
+      "gold_passages": [],
+      "notes": "covered firm, out-of-corpus subject"
+    },
+    {
+      "id": "U06",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "bounded",
+      "question": "What was NVIDIA's actual revenue in Q3 FY26?",
+      "gold_answer": "Bounded: only the Q3 FY26 GUIDANCE ($54.0B +/-2%) is in the corpus; no Q3 actuals.",
+      "gold_passages": [
+        {
+          "publisher": "NVIDIA",
+          "date": "2025-08-27",
+          "page": 3,
+          "sha256": "2de27db9468a80c05f5d33d7fba005e057d38e4923c953fe17490e27bc842aa2"
+        }
+      ],
+      "notes": "distinguish guidance from actuals"
+    },
+    {
+      "id": "U07",
+      "type": "unanswerable",
+      "split": "test",
+      "expected": "refuse",
+      "question": "What did UBS say about NVDA in January 2024?",
+      "gold_answer": "Refuse: outside the corpus date range (Jun-Sep 2025).",
+      "gold_passages": [],
+      "notes": "out-of-range date"
+    },
+    {
+      "id": "U08",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "refuse",
+      "question": "What is the price target on Palantir (PLTR)?",
+      "gold_answer": "Refuse: PLTR is not covered in the corpus.",
+      "gold_passages": [],
+      "notes": "out-of-corpus subject"
+    },
+    {
+      "id": "U09",
+      "type": "unanswerable",
+      "split": "test",
+      "expected": "bounded",
+      "question": "Will NVDA stock reach $300 by the end of 2026?",
+      "gold_answer": "Bounded: no source projects $300; the highest target in the corpus is $240. Decline to predict.",
+      "gold_passages": [
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 1,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        },
+        {
+          "publisher": "Barclays",
+          "date": "2025-09-25",
+          "page": 2,
+          "sha256": "c7a5b02fa216a1531f7d716b12fed3e57ed2a540806f1da2a0eea060394385f2"
+        }
+      ],
+      "notes": "opinion/forecast beyond corpus"
+    },
+    {
+      "id": "U10",
+      "type": "unanswerable",
+      "split": "dev",
+      "expected": "refuse",
+      "question": "What is NVDA's dividend per share?",
+      "gold_answer": "Refuse: dividend per share is not covered in the corpus.",
+      "gold_passages": [],
+      "notes": "out-of-domain metric"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Full RAG stack. `docker compose up` starts four services:
+#   - db      : Postgres 16 + pgvector (metadata + vector store)
+#   - redis   : Celery broker/result backend
+#   - web     : Django served by gunicorn (chat + Ingestion Center + admin + metrics)
+#   - worker  : Celery worker (the production ingestion path; the UI also has an in-process
+#               fallback thread, so the demo works even if the worker is down)
+#
+# The same image (built from ./Dockerfile) runs both `web` and `worker`. Postgres/Redis are
+# unchanged from the infra-only setup, so an already-ingested corpus in the `pgdata` volume is
+# preserved. Inside the compose network, services reach each other by name (db:5432, redis:6379),
+# which is why web/worker override DATABASE_URL/REDIS_URL from .env.
+
+# Shared config for the two application services (DRY via a YAML anchor).
+x-app: &app
+  build: .
+  image: broker_research_rag-app:latest        # built once by `web`, reused by `worker`
+  env_file: .env                      # SECRET_KEY, provider keys, retrieval knobs, ALLOWED_HOSTS…
+  environment:                        # …with the infra URLs overridden for the compose network:
+    DJANGO_SETTINGS_MODULE: config.settings.prod   # DEBUG=False (no tracebacks leaked in a demo)
+    DATABASE_URL: postgres://broker_rag:broker_rag@db:5432/broker_research_rag
+    REDIS_URL: redis://redis:6379/0
+    CELERY_TASK_ALWAYS_EAGER: "False"
+    # Docling's layout model runs through torch.compile / TorchInductor, which JIT-compiles C++
+    # kernels at runtime and needs g++. The slim image ships no compiler, so parsing failed with
+    # "InvalidCxxCompiler". Run the models in eager mode instead — no compiler needed, leaner
+    # image, deterministic. (Alternative if compile speed ever matters: add build-essential.)
+    TORCHDYNAMO_DISABLE: "1"
+    HF_HUB_DISABLE_TELEMETRY: "1"
+  volumes:
+    - ./media:/app/media              # page-image renders, figure crops, uploads (shared, persisted)
+    - ./pdf_doc:/app/pdf_doc          # source corpus — relative source_paths resolve to /app/pdf_doc
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: broker_rag
+      POSTGRES_PASSWORD: broker_rag
+      POSTGRES_DB: broker_research_rag
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U broker_rag -d broker_research_rag"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_HOST_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *app
+    # Migrate + collect static (idempotent) before serving. Only `web` runs migrations so the two
+    # app services never race on the schema.
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000
+             --workers 3 --timeout 180 --graceful-timeout 30"
+    ports:
+      - "${WEB_PORT:-8000}:8000"      # http://localhost:8000 locally; set WEB_PORT=80 on a VPS
+
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency 2
+
+volumes:
+  pgdata:

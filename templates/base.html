@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Asset Management RAG System{% endblock %}</title>
+  <style>
+    :root { --bg:#0f1216; --panel:#171b21; --line:#262c34; --fg:#e6e9ee; --muted:#9aa4b2;
+            --accent:#4f8cff; --user:#1f2a3a; --assistant:#181d24; --warn:#e0a23c;
+            /* market chart palette (consumed by the inline SVG in apps/marketdata/chart.py) */
+            --chart-line:#5b8cff; --chart-line-2:#9aa4b2; --chart-marker:#e0a23c;
+            --chart-grid:#262c34; --chart-axis:#9aa4b2; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+           background:var(--bg); color:var(--fg); }
+    a { color:var(--accent); text-decoration:none; }
+    .app { display:grid; grid-template-columns:260px 1fr; height:100vh; }
+    .sidebar { background:var(--panel); border-right:1px solid var(--line); padding:16px; overflow-y:auto; }
+    .brand { font-weight:600; margin-bottom:4px; }
+    .tag { color:var(--muted); font-size:12px; margin-bottom:16px; }
+    .newbtn { display:block; text-align:center; border:1px solid var(--line); border-radius:8px;
+              padding:8px; margin-bottom:14px; color:var(--fg); }
+    .conv { display:block; padding:8px 10px; border-radius:8px; color:var(--muted);
+            font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .conv:hover, .conv.active { background:var(--user); color:var(--fg); }
+    .main { display:flex; flex-direction:column; height:100vh; }
+    .content { flex:1; overflow-y:auto; padding:24px; }
+    .wrap { max-width:820px; margin:0 auto; }
+    .msg { padding:14px 16px; border-radius:10px; margin-bottom:12px; border:1px solid var(--line); }
+    .msg.user { background:var(--user); }
+    .msg.assistant { background:var(--assistant); }
+    .msg.assistant.abstained { border-left:3px solid var(--warn); }
+    .role { font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);
+            margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+    .badge-abstain { text-transform:none; letter-spacing:0; font-size:11px; color:#0f1216;
+            background:var(--warn); padding:1px 7px; border-radius:10px; font-weight:600; }
+    .empty { color:var(--muted); text-align:center; margin-top:80px; line-height:1.7; }
+    .empty .quote { max-width:600px; margin:0 auto; font-size:20px; font-style:italic;
+            color:var(--fg); opacity:.9; line-height:1.5; }
+
+    /* Market-data chart (trusted server SVG) + external-source chip */
+    .chart { margin:0 0 12px; border:1px solid var(--line); border-radius:10px; padding:12px;
+             background:var(--bg); }
+    .chart svg { width:100%; height:auto; display:block; }
+    .market-chip { display:inline-block; font-size:11px; color:var(--warn);
+             border:1px solid var(--line); border-radius:999px; padding:2px 9px; margin:0 0 8px; }
+
+    /* Rendered markdown body */
+    .body :first-child { margin-top:0; } .body :last-child { margin-bottom:0; }
+    .body p { margin:0 0 10px; } .body ul, .body ol { margin:0 0 10px; padding-left:22px; }
+    .body li { margin:2px 0; }
+    .body code { background:#0b0e12; border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:13px; }
+    .body pre { background:#0b0e12; border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
+    .body table { border-collapse:collapse; margin:6px 0 12px; display:block; overflow-x:auto; }
+    .body th, .body td { border:1px solid var(--line); padding:6px 10px; text-align:left; font-size:13px; }
+    .body th { background:var(--user); }
+
+    /* Source cards + chart crops */
+    .sources { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+    .sources-h { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; }
+    .source-cards { display:flex; flex-direction:column; gap:6px; }
+    .source-card { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#0f1319;
+            border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px;
+            min-width:0; }  /* min-width:0 lets a wide table child shrink instead of overflowing */
+    .mod { font-size:10px; text-transform:uppercase; letter-spacing:.04em; padding:1px 7px; border-radius:10px; color:#0f1216; font-weight:600; }
+    .mod-text { background:#8aa2c2; } .mod-table { background:#c2a15a; } .mod-figure { background:#63c08a; }
+    .cit { color:var(--fg); }
+    .crop { margin-left:auto; }
+    .crop summary { cursor:pointer; color:var(--accent); font-size:12px; list-style:none; }
+    .crop summary::-webkit-details-marker { display:none; }
+    .crop[open] summary { margin-bottom:8px; }
+    .crop img { max-width:100%; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .crop-cap { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.45; }
+    /* Tables have no image crop — render the summary + serialized values full-width when opened.
+       min-width:0 + max-width:100% + overflow-wrap keep the serialized string wrapping inside the
+       card instead of forcing the whole message column past the viewport. */
+    .crop-table[open] { flex-basis:100%; width:100%; min-width:0; margin-left:0; }
+    .crop-summary { font-size:12.5px; color:var(--fg); margin:2px 0 8px; line-height:1.5;
+            max-width:100%; overflow-wrap:anywhere; }
+    .crop-raw { box-sizing:border-box; max-width:100%; max-height:280px; overflow:auto;
+            white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+            font-size:12px; line-height:1.5; background:#0b0e13; border:1px solid var(--line);
+            border-radius:8px; padding:8px 10px; color:var(--fg); margin:0; }
+    /* Reconstructed grid: a real table. Wide grids scroll inside the wrap, never the page. */
+    .crop-tablewrap { max-width:100%; overflow-x:auto; max-height:340px; overflow-y:auto;
+            border:1px solid var(--line); border-radius:8px; }
+    .crop-grid { border-collapse:collapse; font-size:12px; min-width:100%;
+            font-variant-numeric:tabular-nums; }
+    .crop-grid th, .crop-grid td { border:1px solid var(--line); padding:4px 9px;
+            text-align:right; white-space:nowrap; }
+    .crop-grid thead th { position:sticky; top:0; background:#0b0e13; color:var(--muted);
+            font-weight:600; z-index:1; }
+    .crop-grid .grid-rowlabel { position:sticky; left:0; background:#0f1319; text-align:left;
+            color:var(--fg); font-weight:500; }
+    .crop-grid .grid-subhead th { text-align:left; background:#0b0e13; color:var(--muted);
+            text-transform:uppercase; letter-spacing:.03em; font-size:11px; font-weight:600; }
+    .crop-grid tbody tr:hover td { background:#12161d; }
+    /* Bonus bar chart of a table's headline numeric series (magnitude columns only). */
+    .crop-chartwrap { margin:10px 0 2px; max-width:100%; overflow-x:auto; }
+    .crop-chartcap { font-size:11px; color:var(--muted); margin-bottom:2px;
+            text-transform:uppercase; letter-spacing:.03em; }
+    .crop-chart { display:block; height:auto; }
+
+    /* Trust / trace panel */
+    .trace { margin-top:12px; }
+    .trace > summary { cursor:pointer; color:var(--muted); font-size:12px; }
+    .trace-body { margin-top:8px; background:#0f1319; border:1px solid var(--line); border-radius:8px; padding:10px; }
+    .trace-meta { display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-bottom:8px; }
+    .trace-steps { width:100%; border-collapse:collapse; font-size:12px; }
+    .trace-steps td { padding:3px 6px; border-top:1px solid var(--line); vertical-align:top; }
+    .tc-tool { color:var(--accent); white-space:nowrap; } .tc-ms { color:var(--muted); text-align:right; white-space:nowrap; }
+    .metrics-link { display:inline-block; margin-top:8px; font-size:12px; }
+
+    /* Thinking indicator (async submit) */
+    .thinking { color:var(--muted); font-size:13px; }
+    .thinking .stage { color:var(--fg); }
+    .dots::after { content:'…'; animation:dots 1.2s steps(4,end) infinite; }
+    @keyframes dots { 0%{content:'';} 25%{content:'.';} 50%{content:'..';} 75%{content:'...';} }
+
+    /* Composer file attachment */
+    .attach-row { display:flex; align-items:center; gap:8px; }
+    .file-btn { border:1px solid var(--line); border-radius:8px; padding:0 12px; color:var(--muted);
+            background:var(--bg); cursor:pointer; height:42px; line-height:42px; }
+    .file-chip { font-size:12px; color:var(--muted); }
+    .attach { margin-top:8px; } .attach-img { max-width:220px; border-radius:8px; border:1px solid var(--line); }
+    .composer { border-top:1px solid var(--line); background:var(--panel); padding:16px; }
+    .composer form { max-width:820px; margin:0 auto; display:flex; gap:8px; }
+    .composer input[type=text] { flex:1; background:var(--bg); border:1px solid var(--line);
+            border-radius:8px; color:var(--fg); padding:11px 13px; font-size:15px; }
+    .composer button { background:var(--accent); color:#fff; border:0; border-radius:8px;
+            padding:0 18px; font-weight:600; cursor:pointer; }
+    /* Agent Mode — a sliding switch (the checkbox is hidden but still the source of truth) */
+    .agent-switch { display:flex; align-items:center; gap:8px; height:42px; padding:0 13px;
+            white-space:nowrap; cursor:pointer; user-select:none; font-size:12.5px; font-weight:600;
+            letter-spacing:.02em; color:var(--muted); border:1px solid var(--line);
+            border-radius:10px; background:var(--bg); transition:border-color .2s, color .2s; }
+    .agent-switch input { position:absolute; opacity:0; width:0; height:0; }
+    .agent-switch .track { position:relative; flex:none; width:34px; height:18px; border-radius:999px;
+            background:var(--line); transition:background .2s, box-shadow .2s; }
+    .agent-switch .thumb { position:absolute; top:2px; left:2px; width:14px; height:14px;
+            border-radius:50%; background:var(--muted); transition:transform .2s, background .2s; }
+    .agent-switch input:checked ~ .track { background:var(--accent);
+            box-shadow:0 0 11px -1px var(--accent); }
+    .agent-switch input:checked ~ .track .thumb { transform:translateX(16px); background:#fff; }
+    .agent-switch:has(input:checked) { color:var(--accent); border-color:var(--accent); }
+    .agent-switch input:focus-visible ~ .track { outline:2px solid var(--accent); outline-offset:2px; }
+    .foot { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+
+    /* Right-edge navigation rail — icon-only at rest, expands on hover to reveal labels.
+       Fixed to the viewport's right edge; overlays the content gutter so it needs no layout
+       column. Shared by every page (chat + ingestion) via base.html. */
+    .railnav { position:fixed; top:0; right:0; height:100vh; width:56px; z-index:50;
+            display:flex; flex-direction:column; gap:6px; padding:16px 8px; align-items:flex-end;
+            overflow:hidden; background:transparent; border-left:1px solid transparent;
+            transition:width .18s ease, background .18s ease, border-color .18s ease; }
+    .railnav:hover { width:216px; background:var(--panel); border-left:1px solid var(--line);
+            box-shadow:-16px 0 34px -24px rgba(0,0,0,.85); }
+    .rail-item { display:flex; align-items:center; justify-content:center; gap:12px;
+            width:40px; height:40px; padding:0 8px; border-radius:10px; color:var(--muted);
+            white-space:nowrap; flex:none; transition:width .18s ease, background .15s, color .15s; }
+    .railnav:hover .rail-item { width:100%; justify-content:flex-start; }
+    .rail-item:hover { background:var(--user); color:var(--fg); }
+    .rail-item.active { background:var(--user); color:var(--fg); }
+    .rail-item.active .rail-ico { color:var(--accent); }
+    .rail-ico { flex:none; width:24px; height:24px; display:grid; place-items:center; }
+    .rail-ico svg { width:20px; height:20px; display:block; }
+    .rail-label { font-size:13.5px; font-weight:600; max-width:0; opacity:0; overflow:hidden;
+            transition:max-width .18s ease, opacity .16s ease; }
+    .railnav:hover .rail-label { max-width:150px; opacity:1; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="railnav" aria-label="Primary navigation">
+    <a class="rail-item {% if request.resolver_match.app_name == 'chat' %}active{% endif %}"
+       href="{% url 'chat:index' %}" title="Chat">
+      <span class="rail-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </span>
+      <span class="rail-label">Chat</span>
+    </a>
+    <a class="rail-item {% if request.resolver_match.app_name == 'ingestion' %}active{% endif %}"
+       href="{% url 'ingestion:center' %}" title="Ingestion Center">
+      <span class="rail-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </span>
+      <span class="rail-label">Ingestion Center</span>
+    </a>
+  </nav>
+  {% block body %}{% endblock %}
+  <script>
+  // Progressive enhancement: submit the composer without a full reload, showing a thinking
+  // indicator during the (multi-second) pipeline. No framework — plain fetch + DOM.
+  (function () {
+    var form = document.getElementById('composer-form');
+    var messages = document.getElementById('messages');
+    var scroller = document.querySelector('.content');
+    if (!form || !messages || !scroller) return;
+    var input = form.querySelector('input[name=message]');
+    var fileInput = form.querySelector('input[type=file]');
+    var attachName = document.getElementById('attach-name');
+    var btn = form.querySelector('button[type=submit]');
+
+    function scrollBottom() { scroller.scrollTop = scroller.scrollHeight; }
+    scrollBottom();  // land on the latest message on page load
+    if (input) input.focus();
+
+    if (fileInput) fileInput.addEventListener('change', function () {
+      attachName.textContent = fileInput.files.length ? ('📎 ' + fileInput.files[0].name) : '';
+    });
+
+    // "Analysis (beta)" toggle — persist the user's choice across page loads.
+    var analysisToggle = document.getElementById('analysis-toggle');
+    if (analysisToggle) {
+      analysisToggle.checked = localStorage.getItem('analysis') === '1';
+      analysisToggle.addEventListener('change', function () {
+        localStorage.setItem('analysis', analysisToggle.checked ? '1' : '0');
+      });
+    }
+
+    function appendUser(text, file) {
+      var empty = messages.querySelector('.empty'); if (empty) empty.remove();
+      var div = document.createElement('div'); div.className = 'msg user';
+      var role = document.createElement('div'); role.className = 'role'; role.textContent = 'User';
+      div.appendChild(role);
+      if (text) { var b = document.createElement('div'); b.className = 'body'; b.textContent = text; div.appendChild(b); }
+      if (file) {
+        var a = document.createElement('div'); a.className = 'attach';
+        if (/^image\//.test(file.type)) { var img = document.createElement('img'); img.className = 'attach-img'; img.src = URL.createObjectURL(file); a.appendChild(img); }
+        else { var c = document.createElement('span'); c.className = 'file-chip'; c.textContent = '📎 ' + file.name; a.appendChild(c); }
+        div.appendChild(a);
+      }
+      messages.appendChild(div);
+    }
+
+    function appendThinking() {
+      var div = document.createElement('div'); div.className = 'msg assistant thinking-msg';
+      var role = document.createElement('div'); role.className = 'role'; role.textContent = 'Assistant';
+      var t = document.createElement('div'); t.className = 'thinking';
+      var stage = document.createElement('span'); stage.className = 'stage'; stage.textContent = 'Retrieving sources';
+      var dots = document.createElement('span'); dots.className = 'dots';
+      t.appendChild(stage); t.appendChild(dots); div.appendChild(role); div.appendChild(t);
+      messages.appendChild(div);
+      var stages = ['Retrieving sources', 'Reading the sources', 'Writing the answer'], i = 0;
+      div._timer = setInterval(function () { i = (i + 1) % stages.length; stage.textContent = stages[i]; }, 2500);
+      return div;
+    }
+
+    form.addEventListener('submit', function (e) {
+      var text = (input.value || '').trim();
+      var file = fileInput && fileInput.files[0];
+      if (!text && !file) { e.preventDefault(); return; }
+      e.preventDefault();
+      var fd = new FormData(form);
+      appendUser(text, file);
+      var thinking = appendThinking();
+      scrollBottom();
+      input.value = ''; if (attachName) attachName.textContent = ''; btn.disabled = true;
+
+      fetch(form.action, { method: 'POST', headers: { 'X-Chat-Async': '1' }, body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          clearInterval(thinking._timer);
+          var tmp = document.createElement('div'); tmp.innerHTML = (data.html || '').trim();
+          thinking.replaceWith(tmp.firstElementChild || document.createTextNode(''));
+          if (fileInput) fileInput.value = '';
+          if (data.conversation_id) {
+            var url = '/c/' + data.conversation_id + '/';
+            form.action = url;
+            if (location.pathname !== url) history.pushState({}, '', url);
+          }
+          btn.disabled = false; input.focus(); scrollBottom();
+        })
+        .catch(function () {
+          clearInterval(thinking._timer);
+          thinking.querySelector('.thinking').innerHTML = '<span style="color:var(--warn)">Something went wrong — please retry.</span>';
+          btn.disabled = false;
+        });
+    });
+  })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

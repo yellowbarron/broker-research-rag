@@ -1,0 +1,27 @@
+{% comment %}
+Corpus rows — rendered inline on first load and returned standalone for live filtering
+(center() returns just this partial when the request carries `X-Partial: 1`).
+{% endcomment %}
+{% for d in docs %}
+<div class="doc-row">
+  <div class="doc-main">
+    <div class="doc-title">{{ d.display_name }}</div>
+    <div class="doc-meta">
+      {% if d.publisher %}
+        <span class="pub-chip">{{ d.publisher }}</span>
+      {% else %}
+        <span class="pub-chip pub-unknown" title="No confident publisher — searchable, excluded from publisher filters">unattributed</span>
+      {% endif %}
+      <span class="doc-type">{{ d.get_doc_type_display }}</span>
+      <span class="doc-date">{% if d.publication_date %}{{ d.publication_date|date:"M j, Y" }}{% else %}n.d.{% endif %}</span>
+    </div>
+  </div>
+  <div class="doc-stats">
+    <span class="doc-stat" title="pages">{{ d.page_count }}p</span>
+    <span class="doc-stat" title="retrievable chunks">{{ d.n_chunks }} chunk{{ d.n_chunks|pluralize }}</span>
+    <span class="stat-badge s-{{ d.ingest_status }}">{{ d.get_ingest_status_display }}</span>
+  </div>
+</div>
+{% empty %}
+<div class="doc-empty">No documents match these filters.</div>
+{% endfor %}

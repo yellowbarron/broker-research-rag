@@ -1,0 +1,33 @@
+# Keep the build context small and reproducible. Anything mounted at runtime (media, the PDF
+# corpus) or machine-local (.venv, caches, secrets) must NOT be baked into the image.
+
+# Secrets — env comes in via compose `env_file` at runtime, never baked into a layer.
+.env
+.env.*
+!.env.example
+
+# Virtualenv / Python caches (the image builds its own .venv via uv).
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Runtime data — bind-mounted in compose, not part of the image.
+media/
+staticfiles/
+pdf_doc/
+logs/
+*.log
+
+# Git / editor / OS noise.
+.git/
+.gitignore
+.idea/
+.vscode/
+.DS_Store
+
+# Docs and local scratch aren't needed at runtime.
+*.sqlite3
