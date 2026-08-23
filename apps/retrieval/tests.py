@@ -818,3 +818,49 @@ def test_synthesis_history_kill_switch_off(monkeypatch, settings):
 
     orchestrator.answer_query("tell me more", history=_HISTORY)
     assert seen["history"] is None  # kill-switch → no history to synth
+
+
+# ---------------------------------------- comparative sub-query construction (the U01 benchmark)
+# Live failure this guards: "compare NVDA price target, UBS vs Barclays" intermittently answered
+# "the sources do not contain a UBS price target". The publisher-axis sub-query is already
+# hard-filtered to UBS, but the router left "UBS" in the search text, which ranked the UBS
+# disclaimer/source-attribution boilerplate above the one chunk holding $175.
+def _cmp_plan(axis: str, entities: list[str], search_query: str):
+    from apps.retrieval.router import QueryPlan
+    return QueryPlan(intent="comparative", spec=QuerySpec(search_query=search_query),
+                     axis=axis, entities=entities)
+
+
+def test_publisher_axis_subquery_drops_the_firm_names():
+    from apps.retrieval.compare import _subspec
+
+    plan = _cmp_plan("publisher", ["UBS", "Barclays"], "NVDA price target change UBS Barclays")
+    spec = _subspec(plan, "UBS")
+    assert spec.publisher == "UBS"                      # isolation via the HARD filter...
+    assert spec.search_query == "NVDA price target change"   # ...not via the query text
+    assert "UBS" not in spec.search_query and "Barclays" not in spec.search_query
+
+
+def test_publisher_axis_strip_is_case_insensitive_and_keeps_multiword_firms():
+    from apps.retrieval.compare import _subspec
+
+    plan = _cmp_plan("publisher", ["Morgan Stanley", "BNP Paribas"],
+                     "morgan stanley vs BNP Paribas on datacenter revenue")
+    assert _subspec(plan, "Morgan Stanley").search_query == "vs on datacenter revenue"
+
+
+def test_publisher_axis_keeps_the_query_when_stripping_would_empty_it():
+    from apps.retrieval.compare import _subspec
+
+    # Nothing left to search on → keep the original rather than send an empty query.
+    plan = _cmp_plan("publisher", ["UBS", "Barclays"], "UBS Barclays")
+    assert _subspec(plan, "UBS").search_query == "UBS Barclays"
+
+
+def test_subject_axis_still_prepends_the_entity():
+    from apps.retrieval.compare import _subspec
+
+    # The subject is content-match, not a filter (doc/mvp.md §2) — it MUST stay in the text.
+    plan = _cmp_plan("subject", ["NVDA", "AMD"], "datacenter revenue")
+    spec = _subspec(plan, "AMD")
+    assert spec.search_query == "AMD datacenter revenue" and spec.publisher is None
