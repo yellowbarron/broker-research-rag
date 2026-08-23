@@ -25,7 +25,12 @@ from apps.retrieval.channels.dense import dense_search
 from apps.retrieval.fusion import rrf_fuse
 from apps.retrieval.query_analysis import QuerySpec, analyze_query
 from apps.retrieval.rerank import apply_rerank
-from apps.retrieval.synthesize import REFUSAL_TEXT, synthesize
+from apps.retrieval.synthesize import (
+    REFUSAL_TEXT,
+    _doc_label,
+    _render_sources,
+    synthesize,
+)
 from apps.retrieval.tools import RetrievalHit, search_semantic
 
 STUB = StubEmbeddingProvider(1024)
@@ -60,6 +65,7 @@ class FakeLLM:
         self.raises = raises
         self.answer_raises = answer_raises
         self.calls: list[str] = []
+        self.prompts: list[str] = []  # the text handed to `.extract`, per call
         self.answer_calls: list[tuple[str, str]] = []  # (query, context) per `.answer` call
         self.last_usage = {"input_tokens": 3, "output_tokens": 5}
 
@@ -71,6 +77,7 @@ class FakeLLM:
 
     def extract(self, *, tool: dict, content: list, model: str | None = None) -> dict:
         self.calls.append(tool["name"])
+        self.prompts.append(" ".join(b.get("text", "") for b in content))
         if self.raises:
             raise RuntimeError("simulated LLM failure")
         return dict(self.returns.get(tool["name"], {}))
@@ -164,6 +171,43 @@ def _synth(claims=None, limitations="", sufficient=True) -> dict:
     return {"answer_from_sources": {
         "claims": claims or [], "limitations": limitations, "sufficient_context": sufficient,
     }}
+
+
+# --- document identity in the source header (the U08 attribution failure) -------------------
+# Live failure this guards: "price target on Palantir?" returned NVDA's $240 with real citations
+# and every claim grounded — because the chunks named no company and the synthesizer was shown only
+# "Barclays, Sep 2025, p.6". The subject lived solely in the document name, which it never saw.
+def _doc_hit(label_id: str, document: str) -> RetrievalHit:
+    hit = _hit(label_id)
+    hit.metadata["document"] = document
+    return hit
+
+
+def test_source_header_carries_the_document_name():
+    rendered = _render_sources([_doc_hit("A", "20250925 - Barclays - NVDA - Revision.pdf")])
+    assert "Barclays - NVDA - Revision" in rendered
+    assert rendered.startswith("[1] (Firm, p.A — 20250925 - Barclays - NVDA - Revision)")
+
+
+def test_doc_label_strips_extension_and_the_unreliable_page_count():
+    # Filename page counts are known to be wrong (doc/tasks.md: "file says 18 pages, PDF is 8"),
+    # so that tail is dropped rather than shown to the model as if it were true.
+    assert _doc_label(_doc_hit("A", "20250708 - UBS - NVDA - Taiwan Export - 18 pages.pdf")) == (
+        "20250708 - UBS - NVDA - Taiwan Export")
+
+
+def test_source_header_unchanged_when_no_document_is_known():
+    # Hits without document metadata (e.g. the analysis agent's own sources) must render as before.
+    assert _render_sources([_hit("A")]).startswith("[1] (Firm, p.A)\n")
+
+
+def test_synthesis_shows_the_document_and_the_relevance_rule_to_the_model():
+    hits = [_doc_hit("A", "20250925 - Barclays - NVDA - Revision.pdf")]
+    llm = FakeLLM(_synth(claims=[{"text": "Barclays targets $240", "sources": [1]}]))
+    synthesize(llm, "What is the price target on Palantir (PLTR)?", hits)
+    prompt = llm.prompts[0]
+    assert "Barclays - NVDA - Revision" in prompt          # the subject is now visible
+    assert "actually ABOUT the subject of the QUESTION" in prompt  # and it is told what to do
 
 
 def test_synthesis_drops_hallucinated_labels_and_dedups_union():

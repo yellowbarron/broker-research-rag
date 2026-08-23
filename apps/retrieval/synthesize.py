@@ -13,22 +13,28 @@ validate and render it ourselves. This does two things prompts alone can't:
 2. **Deterministic structure.** We build the markdown from the validated object, so the answer is
    always a bold lead → cited bullets → coverage note — the model can't ramble or mis-format.
 
-Determinism comes from the fixed schema, not `temperature`. The corpus spans only mid-2025, so the
-prompt instructs: on partial coverage, answer within coverage and state the limit — never fabricate.
+Determinism comes from the fixed schema, not `temperature`. The corpus spans only Apr–Oct 2025,
+so the prompt instructs: on partial coverage, answer within coverage and state the limit — never
+fabricate.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .history import format_history
 from .tools import RetrievalHit
 
 _MAX_BODY_CHARS = 2500  # per-source cap keeps the synthesis prompt bounded (~10 sources)
+_MAX_DOC_CHARS = 80     # document label cap (~10 sources ⇒ <1KB added to the prompt)
+# Filenames end with a page count that is known to be WRONG (doc/tasks.md: "file says 18 pages but
+# the PDF is 8"), so that tail is dropped rather than shown to the model.
+_PAGES_SUFFIX = re.compile(r"\s*[-–]\s*\d+\s*pages?\s*$", re.IGNORECASE)
 
 REFUSAL_TEXT = (
     "I couldn't find enough in the indexed research to answer that reliably. The corpus may not "
     "cover this, or the question may fall outside it (it spans NVIDIA-related broker research and "
-    "corporate material from roughly June–September 2025). Try narrowing to a firm, topic, or date "
+    "corporate material dated roughly April–October 2025). Try narrowing to a firm, topic, or date "
     "the corpus is likely to hold."
 )
 
@@ -72,8 +78,8 @@ TOOL_SYNTHESIZE = {
             "limitations": {
                 "type": "string",
                 "description": (
-                    "Coverage bounds or what's missing (the corpus spans only ~mid-2025). Empty "
-                    "string if there are none."
+                    "Coverage bounds or what's missing (the corpus spans only ~Apr–Oct 2025). "
+                    "Empty string if there are none."
                 ),
             },
             "sufficient_context": {
@@ -100,8 +106,28 @@ def _source_body(hit: RetrievalHit) -> str:
     return "\n".join(parts)[:_MAX_BODY_CHARS]
 
 
+def _doc_label(hit: RetrievalHit) -> str:
+    """Short document identity for a source header — often the ONLY place the subject appears.
+
+    A chunk's own text frequently names no company ("Our price target of $240 is based upon 35x our
+    CY26E non-GAAP EPS"), while its document does ("...- Barclays - NVDA - Revision ..."). Without
+    this the synthesizer cannot tell that evidence retrieved for one name is about another, and will
+    attribute it to whatever the question asked — observed live, where NVDA's $240 target came back
+    as Palantir's, with every citation genuine and the claim still false.
+    """
+    name = (hit.metadata.get("document") or "").strip()
+    if not name:
+        return ""
+    return _PAGES_SUFFIX.sub("", name.removesuffix(".pdf")).strip()[:_MAX_DOC_CHARS].strip()
+
+
 def _render_sources(hits: list[RetrievalHit]) -> str:
-    return "\n\n".join(f"[{i}] ({h.citation})\n{_source_body(h)}" for i, h in enumerate(hits, 1))
+    parts = []
+    for i, hit in enumerate(hits, 1):
+        doc = _doc_label(hit)
+        header = f"{hit.citation} — {doc}" if doc else hit.citation
+        parts.append(f"[{i}] ({header})\n{_source_body(hit)}")
+    return "\n\n".join(parts)
 
 
 def _history_block(history) -> str:
@@ -125,11 +151,17 @@ def _prompt(query: str, hits: list[RetrievalHit], history=None) -> str:
         + "Rules:\n"
         "- Ground every claim in the sources; do not use outside knowledge. The conversation above "
         "(if any) is only to interpret the question — never a source of facts.\n"
+        "- Each source header shows its DOCUMENT after the citation. Use it to check the source is "
+        "actually ABOUT the subject of the QUESTION: a chunk often states a figure without naming "
+        "the company, and the document is the only place that subject appears. If the sources "
+        "concern a different company than the one asked about, say the corpus does not cover the "
+        "subject — never attach their figures to it. The document name is context for judging "
+        "relevance, never a fact to quote.\n"
         "- Answer as `claims`, an ordered list. The FIRST claim is the bottom-line answer; "
         "add more claims for the supporting specifics. EVERY claim — including the first — must "
         "list in its `sources` the [n] numbers that support it. An uncited claim is dropped, so "
         "cite every claim. Attribute each figure, rating, and date to its firm and date.\n"
-        "- limitations: coverage bounds (the corpus spans only ~June–September 2025) or what's "
+        "- limitations: coverage bounds (the corpus spans only ~April–October 2025) or what's "
         "missing; empty string if none. On partial coverage, answer what IS covered and note the "
         "limit — do not fabricate the rest, and don't refuse if a partial answer is honest.\n"
         "- sufficient_context: true if the sources let you state the answer (even partially); "

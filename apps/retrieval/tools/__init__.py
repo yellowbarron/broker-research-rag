@@ -82,6 +82,9 @@ def _hydrate(fused: list[tuple[str, float]]) -> list[RetrievalHit]:
                 metadata={
                     "page": chunk.page,
                     "sha256": doc.sha256,  # doc identity; eval gold keys on (sha256, page)
+                    # The subject company often appears ONLY here: a chunk can state a figure
+                    # without naming the company, while its document does. See synthesize.py.
+                    "document": doc.display_name,
                     "publisher": doc.publisher,
                     "doc_type": doc.doc_type,
                     "publication_date": (
