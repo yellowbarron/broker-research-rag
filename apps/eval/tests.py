@@ -113,3 +113,35 @@ def test_cohen_kappa_rejects_mismatched_input():
     import pytest
     with pytest.raises(ValueError):
         cohen_kappa(["yes"], ["yes", "no"])
+
+
+# ------------------------------------------------- frozen routes (paired A/B — apps/eval/routes.py)
+# Without replay, each arm of an A/B calls the router separately; two runs of an IDENTICAL config
+# moved the metrics on 7 of 21 questions (5 with an unchanged route label), because the rewritten
+# search_query drifts. Replay is only trustworthy if a plan round-trips exactly.
+def test_route_plan_round_trips_exactly():
+    import datetime as dt
+
+    from apps.eval.routes import plan_from_dict, plan_to_dict
+    from apps.retrieval.query_analysis import QuerySpec
+    from apps.retrieval.router import QueryPlan
+
+    plan = QueryPlan(
+        intent="comparative",
+        spec=QuerySpec(search_query="nvda price target", publisher="UBS", doc_type="sell_side",
+                       date_from=dt.date(2025, 6, 1), date_to=dt.date(2025, 9, 30)),
+        axis="publisher", entities=["UBS", "Barclays"], ticker="NVDA", market_kind=None,
+    )
+    back = plan_from_dict(plan_to_dict(plan))
+    assert back == plan  # dataclass equality: every field, dates included
+
+
+def test_route_plan_round_trips_an_unfiltered_factual_plan():
+    from apps.eval.routes import plan_from_dict, plan_to_dict
+    from apps.retrieval.query_analysis import QuerySpec
+    from apps.retrieval.router import QueryPlan
+
+    plan = QueryPlan(intent="factual", spec=QuerySpec(search_query="datacenter revenue"))
+    back = plan_from_dict(plan_to_dict(plan))
+    assert back == plan
+    assert back.spec.date_from is None and back.spec.publisher is None
