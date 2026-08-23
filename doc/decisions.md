@@ -7,7 +7,7 @@ trade-offs, what you tried, what worked or didn't, what you deliberately left ou
 reasoning lives.
 
 **How to read the doc set.** [mvp.md](mvp.md) is the live source of truth for scope; [tasks.md](tasks.md)
-is the dated decision log (D1–D23); [plan.md](plan.md) is the *historical* design journal and is
+is the dated decision log (D1–D24); [plan.md](plan.md) is the *historical* design journal and is
 **superseded** where it conflicts with mvp.md (it predates the pivot in §13). This file is the
 distilled summary; the others are the primary record.
 
@@ -55,8 +55,9 @@ back to one of them:
 - **Docling (IBM, MIT)** — converts each PDF into a structured document with reading order, headings,
   tables as cell grids, figures with bounding boxes, and **per-page provenance**. Uses Docling's
   TableFormer + layout models.
-  - *Alternatives:* **PyMuPDF** (fast text/image extraction but *not* document understanding — kept as
-    a **complement** for rendering/cropping); **unstructured.io** (variable table quality, steers to a
+  - *Alternatives:* **PyMuPDF** (fast text/image extraction but *not* document understanding —
+    evaluated, **not used**: it is not a dependency and appears nowhere in the code);
+    **unstructured.io** (variable table quality, steers to a
     paid API); **MinerU** (excellent but heavier/GPU, AGPL — named the top A/B if Docling underperforms);
     **Marker** (GPU, restrictive license); **cloud parsers** (LlamaParse/Textract/Azure/Google/Reducto —
     rejected on **data governance**: proprietary research would leave our infra + per-page cost).
@@ -67,8 +68,9 @@ back to one of them:
     insufficient on these decks → A/B MinerU or a cloud parser.
   - *Evidence:* a 39-page stress deck parsed warm in ~60 s (~1.5 s/page), 23 tables + 42 figures.
     *Status:* locked (ingestion.md §1).
-- **`pypdfium2`** rasterizes the on-demand "get doc" page renders at serve time (PyMuPDF handles
-  figure crops at ingest). *Status:* shipped (D22).
+- **`pypdfium2`** rasterizes the on-demand "get doc" page renders at serve time and reads the PDF
+  `CreationDate` used as the publication-date fallback; **figure crops come from Docling's own picture
+  images** at parse time (`pipeline/chunk.py`), not from a second rasteriser. *Status:* shipped (D22).
 
 ---
 
@@ -187,10 +189,36 @@ Pipeline: `query → analyze → HARD metadata filter (per channel) → [BM25 �
   page (high-precision) and every scan is auditable, so recall risk is *bounded and visible, not
   silent.* *Corrected during design:* filtering must be pre-fusion — fusing first then filtering can
   leave fewer than top-k survivors.
-- **Reranker — Voyage `rerank-2-lite`, behind a flag, currently OFF (D20).** Built, then measured to
-  hurt recall/nDCG on the golden set, so it ships disabled (`RETRIEVAL_RERANKER=false`). *This is a
-  worked example of the evaluation discipline: a plausible component was cut because the numbers said
-  so.*
+- **Comparative sub-queries strip the compared firms' names (D25).** On the publisher axis the
+  sub-query is *already* hard-filtered to one firm, so its name in the search text carries no
+  information — and actively hurts: the chunks densest in "UBS" are the disclaimer and
+  source-attribution boilerplate, which crowd out the page-1 table holding the price target. The
+  benchmark's gold chunk went from **outside the top 5** to **rank 1–2**; live, the benchmark went
+  from 2/3 to **4/4**. The subject axis deliberately does the opposite (there the entity IS the
+  content match). `compare.py::_strip_entities`.
+- **The synthesizer is shown each source's DOCUMENT, not just publisher/date/page (D25).** A chunk
+  often states a figure without naming the company ("Our price target of $240 is based upon 35x our
+  CY26E non-GAAP EPS"); the subject lives only in the document. Without it the model attributes
+  evidence to whatever the question asked — live, NVDA's $240 came back as *Palantir's*, with every
+  citation genuine and the judge correctly grading it `faithful=yes`. **Faithfulness is a provenance
+  property, not a relevance one**, and the citation gate cannot catch this class. `synthesize.py`.
+- **Reranker — Voyage `rerank-2-lite`, behind a flag, OFF (D24, re-derived D25).** Built, measured, ships disabled
+  (`RETRIEVAL_RERANKER=false`). The *reasoning* was corrected on 2026-08-22: it looked like a clear
+  win on the dev split (hit@5 0.762→0.857) until that gain was traced to **two questions out of
+  twenty-one flipping**, failed to reproduce on a repeat run of the same split, and came out **flat
+  on the held-out test split** (hit@5 +0.000, recall@5 −0.021, 10 of 12 questions unchanged). It is
+  not that reranking *hurts* on the routed path — it is that it does **nothing that survives a repeat
+  run or an out-of-sample split**, while costing a network call per query. Run-to-run noise from the
+  stochastic router (±0.05 hit@5) was the same size as the effect being tested. **Re-derived on
+  2026-08-22 with routing frozen and replayed**, so both arms search identical pools: hit@5 +0.000,
+  recall@5 +0.036, but **MRR −0.124 (7 questions worse, 2 better)** and **nDCG@5 −0.053** —
+  reproduced exactly twice. It *reorders* rather than improves, pulling a couple of extra gold pages
+  into the top-5 while pushing the FIRST one down, and charges a network call per query for it.
+  *This is the worked example of evaluation discipline: a plausible component was kept out because a
+  properly paired experiment refused to confirm it.* Full workings:
+  [evaluation.md](evaluation.md) §4–§5.
+  *(On the **unrouted** path reranking does actively hurt, reproducibly on both splits — but that was
+  never the path users get, and deciding from it was the original mistake.)*
 
 ---
 
@@ -257,7 +285,9 @@ The single most important — and most gradeable — decision.
 - **Benchmark:** *"Compare the change in NVDA price target between UBS and Barclays over the past two
   years."* It fails naïve RAG because it is simultaneously multimodal, comparative/temporal, and
   provenance-demanding.
-- **Corpus reality:** documents span **Jun–Sep 2025 only** — the "two-year" span exceeds coverage.
+- **Corpus reality:** documents span **2025-04-27 → 2025-10-06** (the *sell-side notes* cluster
+  2025-06-16 → 2025-09-30; NVIDIA's own corporate material widens the window at both ends) — the
+  "two-year" span exceeds coverage either way.
 - **Honest-bound response:** answer **within coverage and state the limit — never fabricate a two-year
   series.** The benchmark is included in the golden set as an **`unanswerable`** row (a bounded honest
   answer is the correct output).
@@ -318,12 +348,17 @@ The single most important — and most gradeable — decision.
   **"how this was answered" trust panel**, reconstructed HTML tables + magnitude-only bar charts
   (display-only; stored content untouched), the source drawer, and the Agent-Mode toggle. **Multimodal
   *input* (upload an image/PDF as a query) is deferred;** the document-upload Ingestion Center is built.
-- **Evaluation (in flight, parallel session):** a versioned **golden set** (~40 questions, hand-
-  verified, tagged single-doc / cross-doc / unanswerable, each with `gold_passages` = doc+page, with a
-  dev/test split). Retrieval metrics **recall@5, recall@50, MRR, nDCG@5 reported per question-type**
-  (small-N caveat stated). An **LLM answer-faithfulness judge**, calibrated against **30 hand labels
-  with Cohen's κ written into the README** — the out-of-sample / multiple-testing-awareness signal a
-  quant audience looks for. The reranker-off decision (D20) came out of this harness.
+- **Evaluation (built; results in [evaluation.md](evaluation.md)):** a frozen, versioned **golden
+  set** — 40 questions tagged single-doc / cross-doc / unanswerable, each answerable row carrying
+  `gold_passages` as (doc sha256, page), split dev 25 / test 15. Retrieval metrics **hit@5, recall@5,
+  recall@50, MRR, nDCG@5 per question-type** with the small-N caveat printed on every run. Two
+  findings: **routing replicates out-of-sample** (test recall@50 0.761→0.958, zero questions made
+  worse) and **reranking does not** (D24). An **LLM answer-faithfulness judge** grades faithful /
+  correct / refusal-appropriate; on dev it reports 84.2% faithful (n=19) and 50% appropriate refusal
+  (n=6). *Honest as-built:* the judge is **not calibrated** — `calibrate_judge --dump` produced the
+  blind labeling sheet and the Cohen's-κ scorer is implemented and unit-tested, but the human labels
+  were never entered, so **no κ exists** and the judge's rates are the output of an unvalidated
+  instrument.
 
 ---
 
@@ -350,7 +385,8 @@ The single most important — and most gradeable — decision.
 - **No investment advice** — retrieves and summarizes sourced views; makes no recommendations.
 - **Scale tested to tens of docs, architected for thousands** — no validated million-doc claim (see
   [scaling.md](scaling.md) for the path to 100k+).
-- **Corpus window Jun–Sep 2025, NVDA-heavy** — the two-year benchmark is answered *within* coverage.
+- **Corpus window Apr–Oct 2025 (sell-side notes Jun–Sep), NVDA-heavy** — the two-year benchmark is
+  answered *within* coverage.
 - **No options/IV/greeks data** despite the audience's option-income focus — a stated honest gap.
 - **Keyword index is per-process and not refreshed on ingest** — a freshly ingested doc misses the
   BM25 channel until restart (dense/vector reflects it live).
@@ -359,10 +395,14 @@ The single most important — and most gradeable — decision.
 
 ## 18. Future work / production hardening
 
-- **Robust eval harness** — folding in the parallel session (§15).
-- **Cross-doc-type comparison fix (queued, D23)** — "NVIDIA's own projection vs BofA vs JPMorgan"
-  currently collapses 3-way → 2-way because the issuer isn't a comparison party and the `sell_side`
-  filter excludes corporate docs.
+- **Judge calibration** — enter the 25 human labels and compute Cohen's κ; until then the
+  faithfulness rates in §15 are uncalibrated (the tooling is built, the labeling is not done).
+- **End-to-end answer quality on the test split** — only *retrieval* has been scored out-of-sample;
+  the judge has been run on dev only.
+- ~~Cross-doc-type comparison fix~~ — **SHIPPED** (commit `b62fe55`): the router now names the issuer
+  as a publisher-axis party ("NVIDIA's own projection vs BofA vs JPMorgan" → 3 parties) and the
+  comparative base spec drops `doc_type`, since each publisher is single-type and a `sell_side`
+  filter could only exclude one side of an issuer-vs-broker compare. See §9.
 - **Tier B — analyst-accuracy view (deferred)** — a *narrow, eval-gated* reopening of structured price
   targets, validated this time; would enable adaptive fact-tables in the agent.
 - **Storage/scale escape hatches** — Qdrant for the vector channel, OpenSearch for keyword, S3/MinIO
