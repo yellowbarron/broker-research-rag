@@ -14,7 +14,7 @@ A living record of *what* we chose for the ingestion pipeline, *why*, what we re
 | Text embeddings | **Voyage `voyage-3-large`** | strong retrieval quality; pairs with the multimodal model |
 | Multimodal embeddings | **Voyage `voyage-multimodal-3`** | embeds chart images + text in one space (later phase) |
 | Vision + synthesis LLM | **Anthropic Claude** | best chart-reading + comparative reasoning; Sonnet cheap / Opus final |
-| Page-image render / figure crop | **PyMuPDF** (complement) | fast bbox→PNG for the "show the original asset" requirement |
+| Page-image render / figure crop | **Docling** picture images (crops) + **`pypdfium2`** (page renders) | crops come free from the parse; `pypdfium2` rasterizes whole pages on demand for the citation drawer |
 | Chunking | **two-stage: HybridChunker (structure) + own merge + semantic split** | structure-respecting units, tables whole; we own the heading-merge + local-model semantic split; charts/tables captioned |
 | Async pipeline | **Celery + Redis** | decouple slow parsing from the web server; scale to thousands |
 | Keyword channel | **`rank_bm25`** (in-memory) | true Okapi BM25 at corpus scale; rebuilt from the chunk table |
@@ -36,7 +36,7 @@ and layout model are the parts that turn a visual table/chart into something we 
 
 | Option | What it is | Why not (for us) |
 |---|---|---|
-| **PyMuPDF (fitz)** | fast C text/image extractor | not document *understanding* — no table structure or layout classification. **We still use it** as a complement for rendering page images / cropping figures by bbox. |
+| **PyMuPDF (fitz)** | fast C text/image extractor | not document *understanding* — no table structure or layout classification. **Considered, not used:** figure crops come free from Docling's own picture images, and `pypdfium2` (already a dependency for the `CreationDate` fallback) rasterizes page renders — so a second extractor earned nothing. |
 | **unstructured.io** | element partitioner, many formats | table quality variable; good "hi-res" mode also needs heavy ML; some features steer to a paid API. |
 | **MinerU** | strong open-source PDF→MD/JSON | excellent quality but heavier/GPU-oriented setup, API churn, AGPL (license check). Top A/B candidate if Docling underperforms. |
 | **Marker** | PDF→markdown via model pipeline | GPU strongly preferred; historically restrictive license for commercial use (verify); markdown-centric, less structured bbox output. |

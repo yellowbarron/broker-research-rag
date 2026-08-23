@@ -6,13 +6,14 @@ NVDA?"* or *"Compare UBS's and Barclays's stance on NVDA"* — and returns **syn
 with page-level citations** to the source documents, or an explicit refusal when the corpus can't
 support the claim. Trust rests on the citation, never on a fluent guess.
 
+- **Measured results:** [doc/evaluation.md](doc/evaluation.md) — retrieval + answer metrics on a frozen golden set, dev **and** held-out test split, with what they don't establish
 - **Design decisions & trade-offs:** [doc/decisions.md](doc/decisions.md) — choices, alternatives, assumptions, what was cut and why (start here for the "why")
 - **Scaling & data storage:** [doc/scaling.md](doc/scaling.md) — how storage evolves from thousands to ~100k mixed-format files
 - **Source of truth for scope:** [doc/mvp.md](doc/mvp.md) · **Historical design journal:** [doc/plan.md](doc/plan.md) · **Progress & decisions log:** [doc/tasks.md](doc/tasks.md)
 
 > **Status: working end-to-end.** Both systems are built — **ingestion (write path)** and
 > **retrieval (read path)** — over a corpus of **34 documents · 1,407 chunks · 0 null embeddings**
-> (Jun–Sep 2025, NVDA-heavy). Runs fully offline against deterministic stubs (no keys), or against
+> (2025-04-27 → 2025-10-06; the sell-side notes cluster Jun–Sep. NVDA-heavy). Runs fully offline against deterministic stubs (no keys), or against
 > live Anthropic + Voyage models. This is a **vector + metadata** system: an earlier structured-
 > *facts* layer was deliberately cut (see [doc/mvp.md](doc/mvp.md) §1) — a wrong metadata tag only
 > degrades ranking, whereas a wrong extracted *fact* lies to a PM.

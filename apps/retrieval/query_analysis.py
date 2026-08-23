@@ -8,7 +8,7 @@ filters are then applied as HARD constraints (see filters.py). Two rules keep th
    collapses to `QuerySpec(search_query=<raw query>)` with no filters. A flaky cheap pass must
    never turn a good question into an empty result set.
 2. **Only EXPLICIT absolute dates become a date filter.** Relative horizons ("past two years",
-   "recent", "latest") are deliberately NOT parsed into dates. The corpus spans Jun–Sep 2025; a
+   "recent", "latest") are deliberately NOT parsed into dates. The corpus spans Apr–Oct 2025; a
    hard `date_from=2023` on the benchmark query would empty the candidate set and force a *wrong*
    refusal. Coverage bounds are the synthesizer's job to state, not the filter's job to enforce.
 """

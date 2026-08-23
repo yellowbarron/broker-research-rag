@@ -11,7 +11,9 @@ SYSTEM_GUIDE = """\
 
 ## What it is
 A research assistant that answers questions from a fixed library of **34 broker-research and
-corporate PDFs**, all centred on **NVIDIA (NVDA)** and spanning roughly **June–September 2025**.
+corporate PDFs**, all centred on **NVIDIA (NVDA)** and dated **late April to early October
+2025** (the sell-side notes cluster in June–September; NVIDIA's own material spans the wider
+window).
 It is built as two parts: an offline **ingestion** system that parses, chunks, tags, and indexes
 the PDFs, and an online **retrieval** system that finds the relevant passages and writes a cited
 answer. Publishers currently in the library include UBS, Barclays, BofA, Morgan Stanley, JPMorgan,
@@ -46,9 +48,10 @@ Citi, Bernstein, BNP Paribas, Mizuho, Wells Fargo, and NVIDIA's own corporate ma
   resolve references and form the search — so *"…and Barclays?"* after a UBS question works. But
   every answer is still freshly retrieved and **cited**, never taken from the conversation itself.
   Nothing is remembered across sessions or about you personally.
-- **Narrow, dated scope.** The library is NVIDIA-related research from roughly June–September 2025
-  only. It cannot produce a true multi-year series (e.g. a two-year price-target history); it
-  answers within that window and states the bound.
+- **Narrow, dated scope.** The library is NVIDIA-related research dated late April to early
+  October 2025 only (the sell-side notes themselves cluster in June–September). It cannot
+  produce a true multi-year series (e.g. a two-year price-target history); it answers within
+  that window and states the bound.
 - **No options data.** Despite serving an option-income context, the library holds no options,
   implied-volatility, or Greeks data — it cannot answer those.
 - **Not investment advice.** It reports what the research says; it does not recommend trades.

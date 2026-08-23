@@ -19,7 +19,7 @@ from .system_guide import SYSTEM_GUIDE
 # terse on purpose: it points at the guide's own headings rather than trying to restate them.
 _FALLBACK = (
     "I answer questions from a fixed library of NVIDIA-related broker research and corporate "
-    "documents (roughly June–September 2025), with page-level citations. I can also chart prices "
+    "documents (dated roughly April–October 2025), with page-level citations. I can also chart "
     "and compare brokers, and there's an **Agent Mode** toggle for more complex, multi-step asks. "
     "I don't carry memory between questions. Ask me something about the research and I'll cite my "
     "sources — or tell you if it's outside the corpus."
