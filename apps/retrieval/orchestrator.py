@@ -149,13 +149,19 @@ def _handle_market(plan: QueryPlan, provider, query: str, steps: list[ToolCall])
     diag: dict = {}
     result = answer_market(provider, query, plan, diag=diag)
     usage = dict(provider.last_usage)
+    # Surface the publisher/date scoping in the trace — without it the panel showed "34 reports"
+    # for a question that named one firm, and there was no way to see the filter had been dropped.
+    who = f" · {diag['publisher']} notes" if diag.get("publisher") else ""
     summary = (
         f"{diag.get('ticker')} · {diag.get('kind')} · {diag.get('n_bars', 0)} bars · "
-        f"{diag.get('n_reports', 0)} reports" + (" · abstained" if result.abstained else "")
+        f"{diag.get('n_reports', 0)} reports{who}"
+        + (" · dates relaxed" if diag.get("date_relaxed") else "")
+        + (" · abstained" if result.abstained else "")
     )
     steps.append(ToolCall(
         step=2, tool="market_data",
-        args={"ticker": diag.get("ticker"), "kind": diag.get("kind")},
+        args={"ticker": diag.get("ticker"), "kind": diag.get("kind"),
+              "publisher": diag.get("publisher")},
         n_results=diag.get("n_bars", 0), result_summary=summary, latency_ms=_ms(ts),
     ))
     return result, usage

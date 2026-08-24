@@ -114,3 +114,76 @@ def test_pull_prices_upserts_and_is_idempotent(monkeypatch):
 
     call_command("pull_prices", "--tickers", "NVDA")  # re-run
     assert Price.objects.filter(ticker="NVDA").count() == 2  # upsert, no duplicates
+
+
+# --------------------------------------- publisher-scoped markers (the "always the same chart" bug)
+# Live failure this guards: every market question rendered a byte-identical chart over all 34 notes,
+# because answer_market never read the publisher/date the router had already extracted. Worse, an
+# event study asked about one firm averaged over every firm's notes.
+@pytest.mark.django_db
+def test_report_documents_can_narrow_to_one_publisher():
+    from apps.ingestion.models import Document
+
+    for i, (pub, day) in enumerate([("UBS", 1), ("Barclays", 2), ("Barclays", 3)]):
+        Document.objects.create(source_path=f"{i}.pdf", sha256=f"sha{i}", publisher=pub,
+                                doc_type="sell_side", publication_date=dt.date(2025, 6, day))
+    assert len(report_documents("NVDA")) == 3                       # unfiltered: every dated doc
+    assert len(report_documents("NVDA", publisher="Barclays")) == 2  # narrowed to one firm
+    assert [d.publication_date for d in report_documents("NVDA", publisher="UBS")] == [
+        dt.date(2025, 6, 1)]
+    # an unknown firm yields an empty set rather than an error
+    assert list(report_documents("NVDA", publisher="Nobody")) == []
+
+
+@pytest.mark.django_db
+def test_market_route_uses_the_publisher_and_dates_the_router_extracted():
+    from dataclasses import replace
+
+    from apps.ingestion.models import Document
+    from apps.retrieval.market import answer_market
+    from apps.retrieval.query_analysis import QuerySpec
+    from apps.retrieval.router import QueryPlan
+
+    for i in range(6):
+        _bar("NVDA", dt.date(2025, 6, 1) + dt.timedelta(days=i), 100 + i)
+    for i, pub in enumerate(["UBS", "Barclays", "Barclays"]):
+        Document.objects.create(source_path=f"m{i}.pdf", sha256=f"msha{i}", publisher=pub,
+                                doc_type="sell_side", publication_date=dt.date(2025, 6, 2 + i))
+
+    class _Quiet:  # the narration LLM is not under test here
+        def answer(self, query, context=""):
+            return "narration"
+
+    base = QueryPlan(intent="market_data", spec=QuerySpec(search_query="nvda chart"),
+                     ticker="NVDA", market_kind="chart")
+
+    unfiltered, barclays = {}, {}
+    answer_market(_Quiet(), "chart nvda", base, diag=unfiltered)
+    answer_market(_Quiet(), "chart nvda from barclays",
+                  replace(base, spec=replace(base.spec, publisher="Barclays")), diag=barclays)
+
+    assert unfiltered["n_reports"] == 3 and unfiltered["publisher"] is None
+    assert barclays["n_reports"] == 2 and barclays["publisher"] == "Barclays"
+
+
+@pytest.mark.django_db
+def test_market_route_relaxes_a_date_window_that_has_no_prices():
+    from apps.retrieval.market import answer_market
+    from apps.retrieval.query_analysis import QuerySpec
+    from apps.retrieval.router import QueryPlan
+
+    for i in range(4):
+        _bar("NVDA", dt.date(2025, 6, 1) + dt.timedelta(days=i), 100 + i)
+
+    class _Quiet:
+        def answer(self, query, context=""):
+            return "narration"
+
+    # A window far outside the price history must NOT turn an answerable question into "no data".
+    plan = QueryPlan(intent="market_data", ticker="NVDA", market_kind="chart",
+                     spec=QuerySpec(search_query="nvda chart", date_from=dt.date(2030, 1, 1)))
+    diag = {}
+    result = answer_market(_Quiet(), "chart nvda in 2030", plan, diag=diag)
+    assert diag["date_relaxed"] is True and diag["n_bars"] == 4
+    assert not result.abstained and result.chart_svg
+    assert "no price data" in result.text.lower()  # the caption says the window was widened

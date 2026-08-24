@@ -40,14 +40,21 @@ def _series_map(ticker: str) -> tuple[list[date], dict[date, float]]:
     return [d for d, _ in series], {d: p for d, p in series}
 
 
-def report_documents(ticker: str = PRIMARY_TICKER):
+def report_documents(ticker: str = PRIMARY_TICKER, publisher: str | None = None):
     """The research documents about `ticker`, oldest first (for report-date markers + citations).
 
     Corpus is NVDA-only, so NVDA → every dated doc; any other ticker → none (models.PRIMARY_TICKER).
+
+    `publisher`, when given, narrows the set to one firm — so "how did NVDA trade after each
+    Barclays note" studies Barclays' 4 notes rather than all 34. Without it every market question
+    marked the same 34 dates and the event study averaged over the wrong event set.
     """
     if ticker != PRIMARY_TICKER:
         return Document.objects.none()
-    return Document.objects.filter(publication_date__isnull=False).order_by("publication_date")
+    qs = Document.objects.filter(publication_date__isnull=False)
+    if publisher:
+        qs = qs.filter(publisher=publisher)
+    return qs.order_by("publication_date")
 
 
 def _forward_return(

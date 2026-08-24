@@ -52,10 +52,11 @@ def _narrate(provider, stats_lines: list[str]) -> str:
         return ""
 
 
-def _event_study_body(es: dict) -> tuple[str, list[str]]:
+def _event_study_body(es: dict, publisher: str | None = None) -> tuple[str, list[str]]:
     bench = BENCHMARKS.get(es["benchmark"], es["benchmark"])
+    whose = f"{publisher}'s" if publisher else "its"
     # Blank line after the header so python-markdown renders the following "-" lines as a list.
-    lines = [f"**NVDA after its research reports — market-adjusted vs {bench}:**", ""]
+    lines = [f"**NVDA after {whose} research reports — market-adjusted vs {bench}:**", ""]
     stat_lines = []
     for w in _WINDOWS:
         s = es["summary"][w]
@@ -70,14 +71,33 @@ def answer_market(provider, query: str, plan, *, diag: dict | None = None) -> Ma
     """Produce a chart + a grounded, cited market answer, or abstain if there is no price data."""
     ticker = (plan.ticker or PRIMARY_TICKER).upper()
     kind = plan.market_kind or "chart"
+    spec = plan.spec
 
-    docs = list(report_documents(ticker))
+    # Use the publisher / date bounds the router already extracted. Without this the only inputs
+    # that vary are ticker and kind — and since the corpus is NVDA-only, EVERY market question
+    # rendered a byte-identical chart over all 34 notes, and the event study averaged over all of
+    # them no matter which firm was asked about.
+    publisher = spec.publisher
+    docs = list(report_documents(ticker, publisher=publisher))
+    if publisher and not docs:
+        publisher = None  # that firm has no dated notes — mark them all rather than none
+        docs = list(report_documents(ticker))
     report_dates = [d.publication_date for d in docs]
-    start = (min(report_dates) - timedelta(days=30)) if report_dates else None
-    series = adj_series(ticker, start=start)
+
+    default_start = (min(report_dates) - timedelta(days=30)) if report_dates else None
+    start, end = (spec.date_from or default_start), spec.date_to
+    series = adj_series(ticker, start=start, end=end)
+    date_relaxed = False
+    if not series and (spec.date_from or spec.date_to):
+        # A mis-parsed window must not turn an answerable question into "no price data" — relax the
+        # dates only, exactly as the corpus path does (tools.search_semantic).
+        date_relaxed = True
+        start, end = default_start, None
+        series = adj_series(ticker, start=start, end=end)
 
     if diag is not None:
-        diag.update(ticker=ticker, kind=kind, n_bars=len(series), n_reports=len(report_dates))
+        diag.update(ticker=ticker, kind=kind, n_bars=len(series), n_reports=len(report_dates),
+                    publisher=publisher, date_relaxed=date_relaxed)
 
     if not series:
         return MarketResult(
@@ -87,16 +107,20 @@ def answer_market(provider, query: str, plan, *, diag: dict | None = None) -> Ma
         )
 
     span = f"{series[0][0].isoformat()} → {series[-1][0].isoformat()}"
+    whose = f"{publisher} " if publisher else ""
+    plural = "s" if len(report_dates) != 1 else ""
     provenance = (
         f"*Prices: {MARKET_SOURCE} (adjusted close), {span}."
-        + (f" Markers = {len(report_dates)} research notes ({report_dates[0]}–{report_dates[-1]})."
-           if report_dates else "")
+        + (f" Markers = {len(report_dates)} {whose}research note{plural} "
+           f"({report_dates[0]}–{report_dates[-1]})." if report_dates else "")
+        + (" Requested date window had no price data, so the full span is shown."
+           if date_relaxed else "")
         + "*"
     )
 
     if kind == "event_study" and report_dates:
         es = event_study(ticker, DEFAULT_BENCHMARK, report_dates, windows=_WINDOWS)
-        body, stat_lines = _event_study_body(es)
+        body, stat_lines = _event_study_body(es, publisher)
         chart = line_chart(series, label=ticker, markers=report_dates)
         lead = _narrate(provider, stat_lines)
         caveat = "\n\n*Small sample (~1 name, 6 months) — read as indicative, not a backtest.*"
