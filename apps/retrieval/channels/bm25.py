@@ -1,6 +1,6 @@
 """BM25 (keyword) channel — true Okapi BM25 over the chunk corpus.
 
-Chosen over Postgres full-text (`ts_rank`, not real BM25) for correctness at this scale (doc/mvp.md
+Chosen over Postgres full-text (`ts_rank`, not real BM25) for correctness at this scale (doc/decisions.md
 §6). The index is built once per process from the chunk table and cached in memory; 1,407 chunks is
 a few MB. The document text is the UNION of heading breadcrumb + LLM summary + raw content, so BM25
 matches exact tokens in serialized tables that the dense channel (which sees only the summary) never
@@ -8,7 +8,7 @@ indexed.
 
 Production caveat: this in-memory index is per-process — under gunicorn/Celery each worker holds its
 own copy, and none sees a newly ingested doc until `refresh_bm25()` is called in that process. Fine
-for a static demo corpus; past RAM, move keyword search to a shared/rebuilt index (doc/mvp.md §6:
+for a static demo corpus; past RAM, move keyword search to a shared/rebuilt index (doc/decisions.md:
 "Revisit if the corpus outgrows memory").
 """
 from __future__ import annotations

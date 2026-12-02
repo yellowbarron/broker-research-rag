@@ -1,4 +1,4 @@
-"""Retrieval metrics at (doc sha256, page) granularity — doc/mvp.md §7 Task 6.
+"""Retrieval metrics at (doc sha256, page) granularity — doc/decisions.md.
 
 Gold passages are keyed on (sha256, page), not chunk id, so the labels survive re-chunking (they
 anchor on the citation page, which is deterministic). A retrieved ranking is the ordered UNIQUE
@@ -55,7 +55,7 @@ def reciprocal_rank(ranking: list[Passage], gold: set[Passage]) -> float:
 def cohen_kappa(rater_a: list[str], rater_b: list[str]) -> float:
     """Cohen's kappa: agreement between two raters on paired categorical labels, corrected for
     chance. 1.0 = perfect, 0 = chance-level, <0 = worse than chance. Used to decide whether the LLM
-    answer-judge agrees with the human labels enough to trust (doc/mvp.md §7 Task 7: ship κ in the
+    answer-judge agrees with the human labels enough to trust (doc/decisions.md: ship κ in the
     README, treat the judge as trustworthy only around κ ≥ 0.6)."""
     if len(rater_a) != len(rater_b) or not rater_a:
         raise ValueError("raters must be non-empty and the same length")

@@ -1,7 +1,7 @@
-"""SHELVED (doc/tasks.md D13). Observation grounding — not used in the vector + metadata MVP.
+"""SHELVED (doc/decisions.md). Observation grounding — not used in the vector + metadata MVP.
 
 Kept for the design-journal record (the presence-only grounding was a key reason the structured
-layer was cut; see doc/mvp.md §1). Pure functions, still importable by the existing unit tests.
+layer was cut; see doc/decisions.md). Pure functions, still importable by the existing unit tests.
 """
 from __future__ import annotations
 

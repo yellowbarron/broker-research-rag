@@ -2,8 +2,8 @@
 
 A living record of *what* we chose for the ingestion pipeline, *why*, what we rejected, and
 *when to revisit*. Written for future debugging and improvement: if a choice hurts later, the
-"revisit when" line is the trigger to reopen it. Complements the overall design in
-[plan.md](plan.md); this file is the ingestion-specific deep dive.
+"revisit when" line is the trigger to reopen it. Complements the overall design record in
+[decisions.md](decisions.md); this file is the ingestion-specific deep dive.
 
 ## Decision summary
 

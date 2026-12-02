@@ -1,4 +1,4 @@
-"""manage.py run_judge — answer-quality metrics over the golden set (doc/mvp.md §7 Task 7).
+"""manage.py run_judge — answer-quality metrics over the golden set (doc/decisions.md).
 
 For each golden question, runs the REAL read path (answer_query: route → retrieve → synthesize),
 feeds the answer + the text of the sources it CITED to the judge, and aggregates:

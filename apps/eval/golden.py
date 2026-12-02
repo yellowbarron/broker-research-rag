@@ -1,6 +1,6 @@
 """Load the versioned golden set and expose its gold passages as (sha256, page) sets.
 
-The golden set is a hand-verified, git-tracked file (doc/mvp.md §7 Task 5) — not a DB table — so it
+The golden set is a hand-verified, git-tracked file (doc/decisions.md) — not a DB table — so it
 is diff-reviewable and reproducible. Questions are tagged single-doc / cross-doc / unanswerable with
 a dev/test split; retrieval metrics run on the questions that carry gold passages, and the pure
 refusal questions (no gold) are scored by the answer judge instead.

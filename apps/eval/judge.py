@@ -1,4 +1,4 @@
-"""Answer judge — faithfulness, correctness, refusal appropriateness (doc/mvp.md §7 Task 7).
+"""Answer judge — faithfulness, correctness, refusal appropriateness (doc/decisions.md).
 
 Retrieval metrics (Task 6) score whether the right PAGES were found; this scores whether the ANSWER
 built from them is trustworthy — the three things a risk-first PM cares about:

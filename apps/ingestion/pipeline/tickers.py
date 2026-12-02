@@ -1,4 +1,4 @@
-"""SHELVED (doc/tasks.md D13). Ticker normalization — served the observation layer's per-ticker
+"""SHELVED (doc/decisions.md). Ticker normalization — served the observation layer's per-ticker
 attribution; not used in the vector + metadata MVP (subject ticker is content-retrieved, not a
 metadata filter). Kept for the design-journal record; still importable by the existing unit tests.
 

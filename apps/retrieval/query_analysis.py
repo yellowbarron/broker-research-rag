@@ -19,11 +19,11 @@ from datetime import date
 
 from apps.ingestion.pipeline.classify import KNOWN_PUBLISHERS, canonicalize_publisher
 
-# Haiku — same cheap tier used for page-1 classification (doc/mvp.md §2a). Determinism comes from
+# Haiku — same cheap tier used for page-1 classification (doc/decisions.md). Determinism comes from
 # forced tool use + a fixed schema, not temperature.
 CHEAP_MODEL = "claude-haiku-4-5-20251001"
 
-_DOC_TYPES = {"sell_side", "corporate"}  # never filter *on* "unknown" (doc/mvp.md §2)
+_DOC_TYPES = {"sell_side", "corporate"}  # never filter *on* "unknown" (doc/decisions.md)
 
 
 @dataclass
@@ -117,7 +117,7 @@ def finalize_spec(raw: dict, query: str) -> QuerySpec:
     """Build a validated `QuerySpec` from a raw LLM dict. Shared by `analyze_query` and the router.
 
     Publisher is kept only if RECOGNIZED (an unknown firm drops the filter, never hides docs —
-    doc/mvp.md §3); doc_type is enum-guarded; only explicit absolute dates survive.
+    doc/decisions.md); doc_type is enum-guarded; only explicit absolute dates survive.
     """
     publisher, recognized = canonicalize_publisher(raw.get("publisher", ""))
     doc_type = raw.get("doc_type", "any")

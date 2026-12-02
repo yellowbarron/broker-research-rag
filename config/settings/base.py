@@ -17,7 +17,7 @@ env = environ.Env(
     LLM_PROVIDER=(str, "stub"),
     EMBEDDING_PROVIDER=(str, "stub"),
     CELERY_TASK_ALWAYS_EAGER=(bool, False),
-    # --- Retrieval (read path) knobs — see doc/mvp.md §6 ---
+    # --- Retrieval (read path) knobs — see doc/decisions.md ---
     DENSE_POOL=(int, 50),         # dense candidates fetched before fusion
     BM25_POOL=(int, 50),          # keyword candidates fetched before fusion
     RRF_K=(int, 60),              # Reciprocal Rank Fusion constant (canonical default)
@@ -50,7 +50,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Local apps (two-system architecture — see doc/plan.md)
+    # Local apps (two-system architecture — see doc/decisions.md)
     "apps.core",           # shared: LLM/embedding provider interfaces
     "apps.ingestion",      # System 1 (write path): corpus + extracted data + pipeline
     "apps.marketdata",     # external price data (Yahoo) — contextualizes research, kept separate
@@ -141,7 +141,7 @@ EMBEDDING_PROVIDER = env("EMBEDDING_PROVIDER")  # stub | voyage
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 VOYAGE_API_KEY = env("VOYAGE_API_KEY", default="")
 
-# --- Retrieval (read path) knobs — see doc/mvp.md §6 ---
+# --- Retrieval (read path) knobs — see doc/decisions.md ---
 DENSE_POOL = env("DENSE_POOL")
 BM25_POOL = env("BM25_POOL")
 RRF_K = env("RRF_K")

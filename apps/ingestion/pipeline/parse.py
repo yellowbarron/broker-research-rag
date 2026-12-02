@@ -2,7 +2,7 @@
 
 Wraps a cached DocumentConverter and exposes what the pipeline needs: parse a PDF, page-1 text
 (for classification), and a best-effort PDF `CreationDate` (the publication-date fallback).
-Picture images are generated so the chunker can crop chart Assets. See doc/mvp.md §2a, §6a, §6b.
+Picture images are generated so the chunker can crop chart Assets. See doc/decisions.md.
 """
 from __future__ import annotations
 

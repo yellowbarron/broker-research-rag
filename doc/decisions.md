@@ -6,10 +6,11 @@ trade-offs, what you tried, what worked or didn't, what you deliberately left ou
 **Choice → Why → Alternatives → Trade-off/Assumption → Status**, with a pointer to where the full
 reasoning lives.
 
-**How to read the doc set.** [mvp.md](mvp.md) is the live source of truth for scope; [tasks.md](tasks.md)
-is the dated decision log (D1–D24); [plan.md](plan.md) is the *historical* design journal and is
-**superseded** where it conflicts with mvp.md (it predates the pivot in §13). This file is the
-distilled summary; the others are the primary record.
+**How to read the doc set.** This file is the distilled design record — start here for the *why*.
+[evaluation.md](evaluation.md) holds the measured results and what they do not establish;
+[ingestion.md](ingestion.md) is the ingestion-specific deep dive; [scaling.md](scaling.md) covers
+storage at scale; [agents.md](agents.md) documents the grounded Analysis agent. The **D-numbers**
+below (D1–D25) are entries from the dated build log kept during development.
 
 ---
 
@@ -24,7 +25,7 @@ back to one of them:
 2. **Metadata vs. fact — the governing risk distinction.** *Metadata* is a cheap descriptive
    attribute of the **source** (used to filter/rank/cite); a *fact* is a claim **extracted from
    content**. A wrong tag only degrades ranking; a wrong fact **lies to a PM**. Different risk
-   classes need different machinery — this is the intellectual core of the whole design (mvp.md §1).
+   classes need different machinery — this is the intellectual core of the whole design.
 3. **Production-minded:** pinned deps, reproducible, deterministic where possible; *small-that-works
    > large-that-demos.*
 4. **Explainable to a non-ML PM;** **evaluation discipline** (golden set, faithfulness, out-of-sample
@@ -87,7 +88,7 @@ back to one of them:
 - *Why this order:* if the chunker token-splits a long section first, the arbitrary cut is already
   baked in; letting semantics own the split lands cuts on topic shifts.
 - *As-built note:* the Stage-2 similarity split uses a **local MiniLM** sentence embedder (cheap),
-  though mvp.md §6a frames Voyage as the default knob. *Status:* kept (mvp.md §6a).
+  though Voyage remains the default knob. *Status:* kept.
 
 ---
 
@@ -134,7 +135,7 @@ single-index filtering), two describe the **chunk**:
   forced structured output, prefers `unknown`/`""` over a guess. Code (not the model) does publisher
   canonicalization (`J.P. Morgan`→`JPMorgan`), a full-text publisher fallback (D15, recovered 3
   previously-`unknown` NVIDIA docs), and a PDF-date fallback. Every scan is audited to one JSON/doc
-  (mvp.md §2a).
+  (see the metadata model in [ingestion.md](ingestion.md)).
 
 ---
 
@@ -276,7 +277,7 @@ The single most important — and most gradeable — decision.
   **stated limitation** rather than a fabricated feature.
 - **Status:** **shelved, not deleted** — the `Observation`/`Metric` models and `grounding.py` stay in
   the tree because *the design-journal entry on why extraction was cut is worth marks with a risk-first
-  audience.* A narrow, **eval-gated** reopening ("Tier B") is future work (mvp.md §1, §8).
+  audience.* A narrow, **eval-gated** reopening ("Tier B") is future work.
 
 ---
 

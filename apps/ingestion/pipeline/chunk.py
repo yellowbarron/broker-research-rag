@@ -1,4 +1,4 @@
-"""Docling document → Chunk rows (+ chart Assets), redesigned. See doc/mvp.md §6a, §6b.
+"""Docling document → Chunk rows (+ chart Assets), redesigned. See doc/decisions.md.
 
 Structure comes from HybridChunker with merge_peers=FALSE — so it never glues siblings together;
 tables arrive individual and whole, and each text element arrives on its own. WE own the merge:

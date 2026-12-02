@@ -101,7 +101,7 @@ class AnthropicLLMProvider:
         }
 
     # No `temperature` is sent: Claude 5 rejects it (400). Determinism comes from forced tool use +
-    # fixed schemas + stable prompts. See doc/tasks.md learnings.
+    # fixed schemas + stable prompts. See doc/decisions.md.
     def answer(self, query: str, context: str = "") -> str:
         body = f"Context:\n{context}\n\nQuestion: {query}" if context else query
         msg = self._anthropic().messages.create(

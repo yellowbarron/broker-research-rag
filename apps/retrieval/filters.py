@@ -1,11 +1,11 @@
-"""The HARD metadata filter (doc/mvp.md §3).
+"""The HARD metadata filter (doc/decisions.md).
 
 For a risk-first PM a false positive is worse than a miss, so a named `publisher` / `doc_type` /
 date range is applied as a **hard constraint** — and, crucially, **pre-fusion**: it restricts each
 channel's candidates *before* Reciprocal Rank Fusion, so fusion only ever ranks admissible chunks
 (fusing first and filtering second could leave fewer than `final_k` survivors).
 
-The unknown-bucket rule (doc/mvp.md §2): a `WHERE` clause is added **only** for an attribute the
+The unknown-bucket rule (doc/decisions.md): a `WHERE` clause is added **only** for an attribute the
 query actually constrained. An unconstrained query searches everything, `unknown`/unattributed docs
 included. When an attribute *is* constrained, unattributed docs fall out for free:
   - `publisher = "UBS"` can't match `publisher = ""` or an unrecognized firm name;

@@ -3,7 +3,7 @@
 A cheap Haiku pass over page-1 TEXT ONLY (no cover image — mostly logos), structured output via
 forced tool use. Publisher is canonicalized in code (not the model's job); an empty date falls
 back to the PDF CreationDate. Every scan is written to logs/scans/{sha256}.json for audit.
-See doc/mvp.md §2a.
+See doc/decisions.md.
 
 Pure helpers (`canonicalize_publisher`, `resolve`) do no I/O so they're unit-testable offline;
 `classify_page1` needs an LLM provider; `write_scan_audit` writes the audit file.

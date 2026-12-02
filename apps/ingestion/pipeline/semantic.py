@@ -3,7 +3,7 @@
 Embeds sentences with a small local model (all-MiniLM-L6-v2 via `transformers` — no new
 dependency, torch is already present for Docling) and cuts where consecutive-sentence similarity
 dips into its low tail, or when the running piece would exceed the token target. Only oversized
-text reaches here; tables/figures are never split. See doc/mvp.md §6a.
+text reaches here; tables/figures are never split. See doc/decisions.md.
 
 `split_text` takes an injected `count_tokens` so it stays decoupled from the chunker's tokenizer.
 """

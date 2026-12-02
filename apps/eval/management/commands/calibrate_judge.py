@@ -9,7 +9,7 @@ until they agree with a human. This command has two steps:
 
 Trust rule of thumb (Landis & Koch): kappa >= 0.6 is substantial agreement → the judge's aggregate
 rates can be reported; below that, simplify the rubric before trusting the numbers. Ship the kappa
-in the README (doc/mvp.md §7 Task 7).
+in the README (doc/decisions.md).
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""manage.py run_eval — retrieval metrics over the golden set (doc/mvp.md §7 Task 6).
+"""manage.py run_eval — retrieval metrics over the golden set (doc/decisions.md).
 
 Integration harness: runs the REAL hybrid retriever (Voyage + BM25 + RRF + rerank) over the real
 corpus for each golden question that carries gold passages, maps the hits to unique (sha256, page)

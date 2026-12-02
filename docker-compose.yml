@@ -13,7 +13,7 @@
 # Shared config for the two application services (DRY via a YAML anchor).
 x-app: &app
   build: .
-  image: broker_research_rag-app:latest        # built once by `web`, reused by `worker`
+  image: broker_rag-app:latest        # built once by `web`, reused by `worker`
   env_file: .env                      # SECRET_KEY, provider keys, retrieval knobs, ALLOWED_HOSTS…
   environment:                        # …with the infra URLs overridden for the compose network:
     DJANGO_SETTINGS_MODULE: config.settings.prod   # DEBUG=False (no tracebacks leaked in a demo)

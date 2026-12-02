@@ -2,7 +2,7 @@
 
 parse → page-1 classify (+ audit JSON) → two-stage chunk (with table summaries + chart captions)
 → embed. Idempotent (sha256 dedup), error-isolated (one bad PDF sets status=error, never breaks a
-batch). See doc/mvp.md.
+batch). See doc/decisions.md.
 """
 from __future__ import annotations
 

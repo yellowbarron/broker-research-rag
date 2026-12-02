@@ -1,8 +1,8 @@
-"""SHELVED (doc/tasks.md D13). The observation-era extraction tools.
+"""SHELVED (doc/decisions.md). The observation-era extraction tools.
 
 Not imported by the active pipeline: doc metadata now comes from `classify.py`, table summaries /
 chart captions from `captions.py`. Kept in the tree for the design-journal record. Do not build on
-this without re-opening the metric-ontology work (doc/mvp.md §1, §8).
+this without re-opening the metric-ontology work (doc/decisions.md).
 """
 from __future__ import annotations
 

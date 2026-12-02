@@ -56,7 +56,7 @@ def _subspec(plan: QueryPlan, entity: str) -> QuerySpec:
         return replace(plan.spec, publisher=entity,
                        search_query=_strip_entities(plan.spec.search_query, plan.entities))
     # Subject axis does the OPPOSITE on purpose: the subject is content-match, not a filter
-    # (doc/mvp.md §2), so the entity must be IN the search text to select anything.
+    # (doc/decisions.md), so the entity must be IN the search text to select anything.
     return replace(plan.spec, search_query=f"{entity} {plan.spec.search_query}".strip())
 
 

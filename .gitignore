@@ -23,7 +23,7 @@ db.sqlite3
 /staticfiles/
 local_settings.py
 
-# --- Data (proprietary broker research — see doc/plan.md §12) ---
+# --- Data (proprietary broker research) ---
 # Excluded by default: licensed research + git hygiene (binary blobs bloat history).
 # To include the corpus in the repo instead, comment the two lines below.
 pdf_doc/
@@ -42,3 +42,14 @@ Quant Case Study.docx
 .vscode/
 # local Claude Code config (settings.local.json holds machine-specific permissions)
 .claude/
+
+# --- AI/agent working notes & interview artifacts (kept locally, not published) ---
+CLAUDE.md
+doc/tasks.md
+doc/system_route_plan.md
+doc/plan.md
+doc/mvp.md
+doc/manual_test_questions.md
+doc/reading.md
+doc/broker-research-rag-design.pptx
+doc/deck_build.js

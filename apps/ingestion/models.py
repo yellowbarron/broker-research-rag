@@ -1,8 +1,8 @@
 """Write-path models: the corpus and its retrievable units.
 
-Field spec + metadata model live in doc/mvp.md (§2, §2a). Every chunk carries enough provenance
+Field spec + metadata model live in doc/decisions.md. Every chunk carries enough provenance
 ({publisher, doc_type, publication_date, page, section_headings}) to hard-filter and cite back to
-the exact page of the source PDF. Observation / Metric / Security are SHELVED (doc/tasks.md D13):
+the exact page of the source PDF. Observation / Metric / Security are SHELVED (doc/decisions.md):
 kept in the tree for the design-journal record, not populated in the vector + metadata MVP.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pgvector.django import HnswIndex, VectorField
 EMBED_DIM = 1024
 
 
-# --- Controlled vocabularies (see doc/mvp.md §2a) ---
+# --- Controlled vocabularies (see doc/decisions.md) ---
 class DocType(models.TextChoices):
     SELL_SIDE = "sell_side", "Sell-side"   # research written by a bank/broker
     CORPORATE = "corporate", "Corporate"   # material issued by the company itself
@@ -51,7 +51,7 @@ class Document(models.Model):
     """One source PDF — a sell-side note or a corporate document.
 
     Carries the 3 doc-level metadata fields (publisher, doc_type, publication_date). The other 2
-    of the 5-field model (page_no, section_headings) live per-Chunk. See doc/mvp.md §2, §2a.
+    of the 5-field model (page_no, section_headings) live per-Chunk. See doc/decisions.md.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -153,9 +153,9 @@ class Asset(models.Model):
 
 
 # ======================================================================================
-# SHELVED (doc/tasks.md D13): the structured-facts layer. Not populated in the vector +
+# SHELVED (doc/decisions.md): the structured-facts layer. Not populated in the vector +
 # metadata MVP — kept in the tree for the design-journal record. Do not build on these
-# without re-opening the metric-ontology work (doc/mvp.md §1, §8).
+# without re-opening the metric-ontology work (doc/decisions.md).
 # ======================================================================================
 class Metric(models.Model):
     """Registry of tracked metrics — a controlled vocabulary, human-defined. SHELVED (see above)."""

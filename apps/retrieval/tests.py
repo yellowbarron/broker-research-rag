@@ -1,6 +1,6 @@
 """Read-path tests.
 
-Two layers, both real-behaviour (CLAUDE.md: never test impossible inputs):
+Two layers, both real-behaviour (project rule: never test impossible inputs):
 
 * **Offline / deterministic** — RRF, the BM25 tokenizer, query-analysis canonicalization + graceful
   degradation, and the synthesis fidelity gate. These use a StubEmbeddingProvider and a FakeLLM
@@ -10,7 +10,7 @@ Two layers, both real-behaviour (CLAUDE.md: never test impossible inputs):
 
 IMPORTANT: StubEmbeddingProvider vectors are hash-derived and semantically meaningless, so **no test
 here asserts retrieval *relevance*** — only wiring, ordering, filtering, and fidelity. Real quality
-is measured by the golden-set eval (doc/mvp.md Tasks 5–6), which is out of this build.
+is measured by the golden-set eval (doc/decisions.md), which is out of this build.
 """
 from __future__ import annotations
 
@@ -190,7 +190,7 @@ def test_source_header_carries_the_document_name():
 
 
 def test_doc_label_strips_extension_and_the_unreliable_page_count():
-    # Filename page counts are known to be wrong (doc/tasks.md: "file says 18 pages, PDF is 8"),
+    # Filename page counts are known to be wrong (doc/decisions.md: "file says 18 pages, PDF is 8"),
     # so that tail is dropped rather than shown to the model as if it were true.
     assert _doc_label(_doc_hit("A", "20250708 - UBS - NVDA - Taiwan Export - 18 pages.pdf")) == (
         "20250708 - UBS - NVDA - Taiwan Export")
@@ -860,7 +860,7 @@ def test_publisher_axis_keeps_the_query_when_stripping_would_empty_it():
 def test_subject_axis_still_prepends_the_entity():
     from apps.retrieval.compare import _subspec
 
-    # The subject is content-match, not a filter (doc/mvp.md §2) — it MUST stay in the text.
+    # The subject is content-match, not a filter (doc/decisions.md) — it MUST stay in the text.
     plan = _cmp_plan("subject", ["NVDA", "AMD"], "datacenter revenue")
     spec = _subspec(plan, "AMD")
     assert spec.search_query == "AMD datacenter revenue" and spec.publisher is None

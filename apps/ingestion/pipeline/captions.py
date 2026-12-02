@@ -1,4 +1,4 @@
-"""LLM enrichment for non-text chunks: table summaries + chart vision captions. See doc/mvp.md §6b.
+"""LLM enrichment for non-text chunks: table summaries + chart vision captions. See doc/decisions.md.
 
 Both outputs are RETRIEVAL PROXIES embedded for findability — the original table serialization and
 the chart crop remain the citation, so a caption error hurts recall, not the displayed truth. Both

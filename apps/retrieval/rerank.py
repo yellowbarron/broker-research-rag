@@ -1,4 +1,4 @@
-"""Rerank the fused candidate pool before synthesis (doc/mvp.md §6, Task 8).
+"""Rerank the fused candidate pool before synthesis (doc/decisions.md).
 
 `apply_rerank` re-scores the RRF-fused hits against the query with a cross-encoder and keeps the top
 `final_k`, so the synthesizer reads the most RELEVANT chunks, not just the most retrievable.

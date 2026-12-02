@@ -3,7 +3,7 @@
 Merges the dense and BM25 rankings without normalizing their (incomparable) score scales — RRF uses
 only each item's *rank* per list. A chunk's fused score sums `1/(k+rank)` across the two channels,
 so a chunk ranked highly by *both* channels floats to the top (agreement is rewarded). Parameter-
-light and robust; the canonical `k=60` dampens the influence of any single low rank. See doc/mvp.md
+light and robust; the canonical `k=60` dampens the influence of any single low rank. See doc/decisions.md
 §6.
 """
 from __future__ import annotations

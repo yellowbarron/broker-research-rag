@@ -3,7 +3,7 @@
 `search_semantic` is the one composed retrieval call: embed the query, run the dense + BM25 channels
 over the pre-filtered candidate universe, fuse with RRF, and hydrate the top-k into `RetrievalHit`s
 carrying everything needed to cite and to surface the original asset. It is deliberately reusable —
-the orchestrator calls it today; the eval harness (doc/mvp.md Tasks 5–6) will reuse it unchanged.
+the orchestrator calls it today; the eval harness (doc/decisions.md) will reuse it unchanged.
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def search_semantic(
 ) -> list[RetrievalHit]:
     """Hybrid retrieval: dense + BM25 over the hard-filtered corpus, RRF-fused, [reranked], top-k.
 
-    `spec` holds the hard filters (applied pre-fusion, per doc/mvp.md §3). When reranking is on, the
+    `spec` holds the hard filters (applied pre-fusion, per doc/decisions.md). When reranking is on, the
     top `RERANK_POOL` fused hits are cross-encoder re-scored and cut to `final_k`; otherwise the
     fused top-`final_k` is returned unchanged. `embedder`/`reranker` are injectable in tests;
     `rerank` overrides the global flag (the eval harness measures pre- vs post-rerank). `diag`, if
@@ -125,7 +125,7 @@ def search_semantic(
     # A hard DATE filter that leaves zero candidates is a wrong refusal, not a real constraint
     # (the corpus's own dates are narrow, and the query router sometimes mis-parses a bare month
     # or a metric's horizon into a date). Relax ONLY the date — publisher/doc_type stay hard, since
-    # their empties are accepted misses (doc/mvp.md §3). The synthesizer states coverage bounds.
+    # their empties are accepted misses (doc/decisions.md). The synthesizer states coverage bounds.
     if (spec.date_from or spec.date_to) and not base_qs.exists():
         spec = replace(spec, date_from=None, date_to=None)
         base_qs = allowed_chunks(spec)

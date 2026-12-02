@@ -27,7 +27,7 @@ from .tools import RetrievalHit
 
 _MAX_BODY_CHARS = 2500  # per-source cap keeps the synthesis prompt bounded (~10 sources)
 _MAX_DOC_CHARS = 80     # document label cap (~10 sources ⇒ <1KB added to the prompt)
-# Filenames end with a page count that is known to be WRONG (doc/tasks.md: "file says 18 pages but
+# Filenames end with a page count that is known to be WRONG (doc/decisions.md: "file says 18 pages but
 # the PDF is 8"), so that tail is dropped rather than shown to the model.
 _PAGES_SUFFIX = re.compile(r"\s*[-–]\s*\d+\s*pages?\s*$", re.IGNORECASE)
 

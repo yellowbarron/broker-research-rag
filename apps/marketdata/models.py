@@ -17,7 +17,7 @@ BENCHMARKS = {
 }
 
 # The corpus is NVDA-centric (every doc's subject is NVIDIA), so "reports about a ticker" maps
-# trivially to NVDA. A general document→ticker map is future work (doc/mvp.md §9 risks).
+# trivially to NVDA. A general document→ticker map is future work (doc/decisions.md).
 PRIMARY_TICKER = "NVDA"
 DEFAULT_BENCHMARK = "^IXIC"  # Nasdaq — the natural benchmark for a mega-cap semi
 

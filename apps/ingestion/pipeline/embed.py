@@ -2,7 +2,7 @@
 
 Embeds the CONTEXTUALIZED text = heading breadcrumb + the retrieval body, where the body is a
 table's LLM summary if present, else the chunk content (prose, or a chart caption). The raw content
-is kept on the chunk for display + BM25. See doc/mvp.md §6a, §6b.
+is kept on the chunk for display + BM25. See doc/decisions.md.
 """
 from __future__ import annotations
 
